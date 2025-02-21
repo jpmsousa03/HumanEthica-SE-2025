@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollment;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.ActivitySuggestion;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
 
@@ -24,6 +25,9 @@ public class Volunteer extends User {
 
     @OneToMany(mappedBy = "volunteer")
     private List<Report> reports = new ArrayList<>();
+
+    @OneToMany (cascade = CascadeType.ALL, mappedBy = "volunteer", orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ActivitySuggestion> suggestedActivities = new ArrayList<>();
 
     public Volunteer() {
     }
@@ -90,5 +94,13 @@ public class Volunteer extends User {
 
     public List<Report> getReports() {
         return reports;
+    }
+
+    public List<ActivitySuggestion> getSuggestedActivities() {
+        return suggestedActivities;
+    }
+
+    public void addSuggestedActivity(ActivitySuggestion suggestedActivity) {
+        this.suggestedActivities.add(suggestedActivity);
     }
 }
