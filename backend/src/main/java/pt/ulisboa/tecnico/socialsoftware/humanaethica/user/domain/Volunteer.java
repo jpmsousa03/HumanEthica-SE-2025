@@ -40,6 +40,15 @@ public class Volunteer extends User {
         super(name, Role.VOLUNTEER, state);
     }
 
+    public Volunteer(Volunteer volunteer) {
+        super(volunteer.getName(), volunteer.getUsername(), volunteer.getEmail(), Role.VOLUNTEER, volunteer.getAuthUser().getType(), volunteer.getState());
+        this.enrollments = new ArrayList<>(volunteer.getEnrollments());
+        this.participations = new ArrayList<>(volunteer.getParticipations());
+        this.assessments = new ArrayList<>(volunteer.getAssessments());
+        this.reports = new ArrayList<>(volunteer.getReports());
+        this.suggestedActivities = new ArrayList<>(volunteer.getSuggestedActivities());
+    }
+
     public List<Enrollment> getEnrollments() {
         return enrollments;
     }
