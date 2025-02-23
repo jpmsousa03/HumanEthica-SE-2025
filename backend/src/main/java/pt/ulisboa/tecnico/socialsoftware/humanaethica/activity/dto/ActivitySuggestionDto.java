@@ -38,7 +38,7 @@ public class ActivitySuggestionDto {
         }
 
         if (deepCopyVolunteer && activitySuggestion.getVolunteer() != null) {
-            this.volunteer = new Volunteer(activitySuggestion.getVolunteer()); // Ensure Volunteer has a copy constructor
+            this.volunteer = new Volunteer(activitySuggestion.getVolunteer());
         }
     }
 

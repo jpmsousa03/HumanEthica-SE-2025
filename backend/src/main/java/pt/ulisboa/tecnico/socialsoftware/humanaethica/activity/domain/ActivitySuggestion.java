@@ -50,6 +50,7 @@ public class ActivitySuggestion {
             ActivitySuggestionDto activitySuggestionDto) {
         setInstitution(institution);
         setVolunteer(volunteer);
+        setName(activitySuggestionDto.getName());
         setRegion(activitySuggestionDto.getRegion());
         setParticipantsNumberLimit(activitySuggestionDto.getParticipantsNumberLimit());
         setDescription(activitySuggestionDto.getDescription());

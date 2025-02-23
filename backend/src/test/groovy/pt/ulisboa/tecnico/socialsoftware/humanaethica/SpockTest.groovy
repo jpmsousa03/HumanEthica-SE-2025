@@ -70,6 +70,9 @@ class SpockTest extends Specification {
     public static final LocalDateTime IN_ONE_DAY = DateHandler.now().plusDays(1)
     public static final LocalDateTime IN_TWO_DAYS = DateHandler.now().plusDays(2)
     public static final LocalDateTime IN_THREE_DAYS = DateHandler.now().plusDays(3)
+    public static final LocalDateTime IN_SEVEN_DAYS = DateHandler.now().plusDays(7).plusHours(1)
+    public static final LocalDateTime IN_TEN_DAYS = DateHandler.now().plusDays(10)
+    public static final LocalDateTime IN_TWELVE_DAYS = DateHandler.now().plusDays(12)
 
     // institution
 
@@ -217,7 +220,7 @@ class SpockTest extends Specification {
         theme
     }
 
-    // activity
+    // activity & activity suggestion
 
     public static final String ACTIVITY_NAME_1 = "activity name 1"
     public static final String ACTIVITY_NAME_2 = "activity name 2"
@@ -227,6 +230,7 @@ class SpockTest extends Specification {
     public static final String ACTIVITY_DESCRIPTION_1 = "activity description 1"
     public static final String ACTIVITY_DESCRIPTION_2 = "activity description 2"
     public static final String ACTIVITY_SUSPENSION_JUSTIFICATION_VALID = "This is a valid justification."
+
 
     @Autowired
     ActivityRepository activityRepository
