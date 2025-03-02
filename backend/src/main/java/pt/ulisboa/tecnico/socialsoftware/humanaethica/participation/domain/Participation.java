@@ -6,6 +6,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationService;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.volunteerProfile;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteer_profile.domain.VolunteerProfile;
 
 import java.time.LocalDateTime;
 
@@ -27,8 +29,13 @@ public class Participation {
 
     @ManyToOne
     private Activity activity;
-    @ManyToOne
+
+    @OneToMany
     private Volunteer volunteer;
+
+    // if pinned on profile
+    @ManyToOne
+    private VolunteerProfile profile;
 
     public Participation() {}
 
