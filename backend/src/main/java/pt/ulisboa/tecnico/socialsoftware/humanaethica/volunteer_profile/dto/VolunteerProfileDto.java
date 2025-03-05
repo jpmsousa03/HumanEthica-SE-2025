@@ -28,7 +28,7 @@ public class VolunteerProfileDto {
     }
 
     private void setShortBio(String shortBio) {
-        this.shortBio = shortBio
+        this.shortBio = shortBio;
     }
 
     private String getEnrollments() {

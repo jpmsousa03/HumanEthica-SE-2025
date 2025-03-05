@@ -109,7 +109,7 @@ public class VolunteerProfile {
 
     public void addParticipation(Participation participation) {
         if (participation.getVolunteer() != this.volunteer) {
-            throw HEException(PARTICIPATIONS_NOT_FROM_VOLUNTEER, this.volunteer.getId())
+            throw HEException(PARTICIPATIONS_NOT_FROM_VOLUNTEER, this.volunteer.getId());
         }
         if (participation.getVolunteerReview() == null) {
             throw new HEException(ALL_SELECTED_PARTICIPATIONS_MUST_BE_REVIEWED);
