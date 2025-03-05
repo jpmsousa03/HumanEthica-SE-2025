@@ -41,8 +41,8 @@ public class Volunteer extends User {
     }
 
     // create volunteer profile
-    public void createProfile(String shortBio) {
-        this.profile = new VolunteerProfile(shortBio, this);
+    public void setProfile(VolunteerProfile profile) {
+        this.profile = profile;
     }
 
     public VolunteerProfile getProfile() {

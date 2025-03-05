@@ -1,21 +1,15 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteer_profile.domain;
 
-import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.ACTIVITY_INVALID_DATE;
-import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.ALL_SELECTED_PARTICIPATIONS_MUST_BE_REVIEWED;
-import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.NOT_ENOUGH_SELECTED_PARTICIPATIONS;
-import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.SHORT_BIO_SHOULD_BE_AT_LEAST_TEN_CHARACTERS_LONG;
-
 import java.util.ArrayList;
 import java.util.List;
 import static java.lang.Math.min;
+import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.*;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.MapsId;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteer_profile.dto.VolunteerProfileDto; 
 
 @Entity
 @Table(name = "volunteer_profile")
@@ -23,8 +17,9 @@ public class VolunteerProfile {
     
     private static final int SHORT_BIO_MIN_LENGHT = 10;
     
-    @ID
-    final Integer id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
     @OneToOne
     @JoinColumn(name = "volunteer_id", referencedColumnName = "id")
@@ -40,7 +35,8 @@ public class VolunteerProfile {
     private int numTotalAssesments;
     private double averageRating;
 
-    public VolunteerProfile() {}
+    public VolunteerProfile() {
+    }
 
     public VolunteerProfile(Volunteer volunteer, VolunteerProfileDto volunteerProfileDto) {
         setShortBio(volunteerProfileDto.getShortBio());
@@ -48,13 +44,15 @@ public class VolunteerProfile {
         this.numTotalParticipations = volunteerProfileDto.getParticipations();
         this.numTotalAssesments = volunteerProfileDto.getAssesments();
         this.averageRating = volunteerProfileDto.getAverageRating();
+        this.id = null;
         setSelectedParticipations(volunteerProfileDto.getSelectedParticipations());
-        setVolunteer(volunteer);
-
-        verifyInvariants();
         
     }
 
+
+    public int getId() {
+        return this.id;
+    }
 
     public void setVolunteer(Volunteer volunteer) {
         this.volunteer = volunteer;
@@ -81,6 +79,21 @@ public class VolunteerProfile {
         return this.selectedParticipations;
     }
 
+    public int getEnrollments() {
+        return this.numTotalEnrollments;
+    }
+
+    public int getParticipations() {
+        return this.numTotalParticipations;
+    }
+
+    public int getAssesments() {
+        return this.numTotalAssesments;
+    }
+
+    public double getAverageRating() {
+        return this.averageRating;
+    }
 
     /* Update values after changes in Enrollments, Participations and Assesments by the Volunteer */
 
@@ -109,17 +122,17 @@ public class VolunteerProfile {
 
     public void addParticipation(Participation participation) {
         if (participation.getVolunteer() != this.volunteer) {
-            throw HEException(PARTICIPATIONS_NOT_FROM_VOLUNTEER, this.volunteer.getId());
+            throw new HEException(PARTICIPATIONS_NOT_FROM_VOLUNTEER, this.getId());
         }
         if (participation.getVolunteerReview() == null) {
             throw new HEException(ALL_SELECTED_PARTICIPATIONS_MUST_BE_REVIEWED);
         }
-        this.participations.add(participation);
+        this.selectedParticipations.add(participation);
     }
 
     public void removeParticipation(Participation participation) {
         try {
-            this.participations.remove(participation);
+            this.selectedParticipations.remove(participation);
             enoughSelectedParticipations();
 
         } catch (HEException e){
@@ -155,13 +168,13 @@ public class VolunteerProfile {
 
     public void enoughSelectedParticipations() {
         int reviewedParticipations = 0;
-        for (Participation participation : this.volunteer.getSelectedParticipations()) {
+        for (Participation participation : this.volunteer.getParticipations()) {
             if (participation.getVolunteerReview() != null) {
                 reviewedParticipations++;
             }
         }
 
-        int minParticipations = min(this.getTotalParticipations(), reviewedParticipations);
+        int minParticipations = min(this.getParticipations(), reviewedParticipations);
 
         if (this.selectedParticipations == null || 
             this.selectedParticipations.size() < minParticipations) {
@@ -170,8 +183,8 @@ public class VolunteerProfile {
     }
 
     public void participationsAreFromVolunteer() {
-        for (Participation participation : this.volunteer.getSelectedParticipations()) {
-            if (participation.getVolunteer().getId() != this.ID) {
+        for (Participation participation : this.getSelectedParticipations()) {
+            if (participation.getVolunteer().getId() != this.id) {
                 throw new HEException(PARTICIPATIONS_NOT_FROM_VOLUNTEER, this.volunteer.getId());
             }
         }

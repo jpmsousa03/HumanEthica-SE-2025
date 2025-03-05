@@ -1,3 +1,16 @@
+package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteer_profile.dto;
+
+import static org.junit.jupiter.api.DynamicTest.stream;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteer_profile.domain.VolunteerProfile;
+
 public class VolunteerProfileDto {
     private int id;
     private String shortBio;
@@ -14,44 +27,44 @@ public class VolunteerProfileDto {
         this.shortBio = profile.getShortBio();
         this.numTotalEnrollments = profile.getEnrollments();
         this.numTotalParticipations = profile.getParticipations();
-        this.numTotalAssesments = profile.getAssessments();
+        this.numTotalAssesments = profile.getAssesments();
         this.averageRating = profile.getAverageRating();
         this.selectedParticipations = profile.getSelectedParticipations();
     }
 
-    public Volunteer getVolunteer() {
-        return this.volunteer;
+    public int getId() {
+        return this.id;
     }
 
-    private String getShortBio() {
+    public String getShortBio() {
         return this.shortBio;
     }
 
-    private void setShortBio(String shortBio) {
+    public void setShortBio(String shortBio) {
         this.shortBio = shortBio;
     }
 
-    private String getEnrollments() {
+    public int getEnrollments() {
         return this.numTotalEnrollments;
     }
 
-    private String getParticipations() {
+    public int getParticipations() {
         return this.numTotalParticipations;
     }
 
-    private String getAssessments() {
+    public int getAssesments() {
         return this.numTotalAssesments;
     }
 
-    private String getAverageRating() {
+    public double getAverageRating() {
         return this.averageRating;
     }
 
-    private List<ParticipationDto> getSelectedParticipations() {
+    public List<Participation> getSelectedParticipations() {
         return this.selectedParticipations;
     }
 
-    private void setSelectedParticipations(List<ParticipationDto> participations) {
+    public void setSelectedParticipations(List<Participation> participations) {
         this.selectedParticipations = participations;
     }
 }
