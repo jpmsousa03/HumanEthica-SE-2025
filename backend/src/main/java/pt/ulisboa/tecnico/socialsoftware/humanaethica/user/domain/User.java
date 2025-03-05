@@ -163,8 +163,4 @@ public abstract class User {
         } else
             return null;
     }
-
-    public VolunteerProfile visualizeVolunteerProfile(Volunteer volunteer) {
-        return volunteer.getProfile();
-    }
 }

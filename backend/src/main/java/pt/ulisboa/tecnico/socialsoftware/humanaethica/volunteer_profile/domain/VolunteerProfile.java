@@ -10,6 +10,7 @@ import java.util.List;
 import static java.lang.Math.min;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
@@ -20,13 +21,17 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 @Table(name = "volunteer_profile")
 public class VolunteerProfile {
     
+    private static final int SHORT_BIO_MIN_LENGHT = 10;
+    
     @ID
     final Integer id;
 
     @OneToOne
-    final Volunteer volunteer;
+    @JoinColumn(name = "volunteer_id", referencedColumnName = "id")
+    private Volunteer volunteer;
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "volunteer_profile_participations")
     private List<Participation> selectedParticipations = new ArrayList<>();
 
     private String shortBio;
@@ -35,57 +40,47 @@ public class VolunteerProfile {
     private int numTotalAssesments;
     private double averageRating;
 
-    VolunteerProfile(String shortBio, Volunteer volunteer, List<Participation> selectedParticipations) {
+    public VolunteerProfile() {}
 
-        this.volunteer = volunteer;
-        this.shortBio = shortBio;
-        this.id = volunteer.getId();
+    public VolunteerProfile(Volunteer volunteer, VolunteerProfileDto volunteerProfileDto) {
+        setShortBio(volunteerProfileDto.getShortBio());
+        this.numTotalEnrollments = volunteerProfileDto.getEnrollments();
+        this.numTotalParticipations = volunteerProfileDto.getParticipations();
+        this.numTotalAssesments = volunteerProfileDto.getAssesments();
+        this.averageRating = volunteerProfileDto.getAverageRating();
+        setSelectedParticipations(volunteerProfileDto.getSelectedParticipations());
+        setVolunteer(volunteer);
 
-        updateAssesments();
-        updateEnrollments();
-        updateParticipations();
-        setSelectedParticipations(selectedParticipations);
-
-        // verify invariants
-        shortBioLongerThanTenCharacters();
-        participationsAreReviewed();
-        participationsAreFromVolunteer();
-        enoughSelectedParticipations();
+        verifyInvariants();
+        
     }
 
-    /* Get methods */
+
+    public void setVolunteer(Volunteer volunteer) {
+        this.volunteer = volunteer;
+        volunteer.setProfile(this);
+    }
 
     public Volunteer getVolunteer() {
-        return volunteer;
+        return this.volunteer;
+    }
+
+    public void setShortBio(String shortBio) {
+        this.shortBio = shortBio;
     }
 
     public String getShortBio() {
-        return shortBio;
+        return this.shortBio;
     }
 
-    public int getTotalEnrollments() {
-        return numTotalEnrollments;
-    }
-
-    public int getTotalParticipations() {
-        return numTotalParticipations;
-    }
-
-    public int getTotalAssesments() {
-        return numTotalAssesments;
-    }
-
-    public double getAverageRating() {
-        return averageRating;
+    public void setSelectedParticipations(List<Participation> selectedParticipations) {
+        this.selectedParticipations = selectedParticipations;
     }
 
     public List<Participation> getSelectedParticipations() {
         return this.selectedParticipations;
     }
 
-    public setSelectedParticipations(List<Participation> selectedParticipations) {
-        this.selectedParticipations = selectedParticipations;
-    }
 
     /* Update values after changes in Enrollments, Participations and Assesments by the Volunteer */
 
@@ -109,47 +104,43 @@ public class VolunteerProfile {
         this.numTotalEnrollments = this.volunteer.getAssessments().size();
     }
 
-    /* Pinned Participations methods */
 
-    // Participation must be from this volunteer
-    public void showParticipation(Participation participation) {
+    /* Add/Remove selected participation */
+
+    public void addParticipation(Participation participation) {
         if (participation.getVolunteer() != this.volunteer) {
             throw HEException(PARTICIPATIONS_NOT_FROM_VOLUNTEER, this.volunteer.getId())
+        }
+        if (participation.getVolunteerReview() == null) {
+            throw new HEException(ALL_SELECTED_PARTICIPATIONS_MUST_BE_REVIEWED);
         }
         this.participations.add(participation);
     }
 
-    // Participation must be in list
-    public void unshowParticipation(Participation participation) {
+    public void removeParticipation(Participation participation) {
         try {
             this.participations.remove(participation);
             enoughSelectedParticipations();
 
         } catch (HEException e){
 
-            showParticipation(participation);
+            addParticipation(participation);
         }
-        
     }
 
 
-// Domain Test:
-// Create objects and check invariants (mocks)
+    /* Verify invariants */
+    
+    public void verifyInvariants() {
+        shortBioLongerThanTenCharacters();
+        participationsAreReviewed();
+        enoughSelectedParticipations();
+        participationsAreFromVolunteer();
+    }
 
-// Service Test:
-// Database
-
-//git push -u origin volunteer_profile
-
-// verify invariants
-
-        // INVARIANTS:
-        // - shortBio must be at least 10 character long
-        // - all selected participations must be reviewed/evaluated
-        // - participation number must be at least ns >= min(total_participations/2, total reviewed participations)
 
     public void shortBioLongerThanTenCharacters() {
-        if (this.shortBio == null || this.shortBio.length() < 10) {
+        if (this.shortBio == null || this.shortBio.length() < SHORT_BIO_MIN_LENGHT) {
             throw new HEException(SHORT_BIO_SHOULD_BE_AT_LEAST_TEN_CHARACTERS_LONG);
         }
     }
@@ -185,5 +176,6 @@ public class VolunteerProfile {
             }
         }
     }
-
 }
+
+    

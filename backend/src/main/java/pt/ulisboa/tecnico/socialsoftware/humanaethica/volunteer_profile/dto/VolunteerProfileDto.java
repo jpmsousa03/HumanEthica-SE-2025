@@ -1,21 +1,16 @@
 public class VolunteerProfileDto {
-
-    private Volunteer volunteer;
-
+    private int id;
     private String shortBio;
-
     private int numTotalEnrollments;
-
     private int numTotalParticipations;
-    
     private int numTotalAssesments;
-    
     private double averageRating;
-
     private List<Participation> selectedParticipations;
 
+    public VolunteerProfileDto() {}
+
     public VolunteerProfileDto(VolunteerProfile profile) {
-        this.volunteer = profile.getVolunteer();
+        this.id = profile.getId();
         this.shortBio = profile.getShortBio();
         this.numTotalEnrollments = profile.getEnrollments();
         this.numTotalParticipations = profile.getParticipations();
@@ -52,11 +47,11 @@ public class VolunteerProfileDto {
         return this.averageRating;
     }
 
-    private getSelectedParticipations() {
+    private List<ParticipationDto> getSelectedParticipations() {
         return this.selectedParticipations;
     }
 
-    private void setSelectedParticipations(List<Participation> participations) {
+    private void setSelectedParticipations(List<ParticipationDto> participations) {
         this.selectedParticipations = participations;
     }
 }

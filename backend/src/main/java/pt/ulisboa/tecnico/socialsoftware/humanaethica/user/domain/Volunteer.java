@@ -26,7 +26,7 @@ public class Volunteer extends User {
     @OneToMany(mappedBy = "volunteer")
     private List<Report> reports = new ArrayList<>();
 
-    @OneToOne(mappedBy = "volunteer_profile", FetchType.EAGER)
+    @OneToOne(mappedBy = "volunteer")
     private VolunteerProfile profile;
 
     public Volunteer() {

@@ -7,6 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.UserService;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteer_profile.domain.VolunteerProfile;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -171,5 +172,9 @@ public abstract class AuthUser implements UserDetails {
     public void remove() {
         user.setAuthUser(null);
         setUser(null);
+    }
+
+    public VolunteerProfile getVolunteerProfile(Volunteer volunteer) {
+        return volunteer.getProfile();
     }
 }
