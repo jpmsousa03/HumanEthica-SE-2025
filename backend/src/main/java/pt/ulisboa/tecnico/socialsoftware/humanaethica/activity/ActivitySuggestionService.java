@@ -15,7 +15,6 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.domain.Theme;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.dto.ThemeDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.repository.ThemeRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository;
 
@@ -46,7 +45,7 @@ public class ActivitySuggestionService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public ActivitySuggestionDto registerActivitySuggestion(Integer userId, ActivitySuggestionDto activitySuggestionDto){
+    public ActivitySuggestionDto createActivitySuggestion(Integer userId, ActivitySuggestionDto activitySuggestionDto){
         if (userId == null) throw new HEException(USER_NOT_FOUND);
         Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
         Institution institution = new Institution(); //I dont know how to properly find the Institution
@@ -57,4 +56,16 @@ public class ActivitySuggestionService {
         
         return new ActivitySuggestionDto(activitySuggestion, true);
     }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ActivitySuggestionDto validateActivitySuggestion(Integer activitySuggestionId) {
+        if (activitySuggestionId == null) throw new HEException(ACTIVITY_SUGGESTION_NOT_FOUND);
+        ActivitySuggestion activitySuggestion = activitySuggestionRepository.findById(activitySuggestionId).orElseThrow(() -> new HEException(ACTIVITY_SUGGESTION_NOT_FOUND, activitySuggestionId));
+
+        activitySuggestion.validate();
+
+        return new ActivitySuggestionDto(activitySuggestion, true);
+    }
+
+    
 }

@@ -238,6 +238,9 @@ class SpockTest extends Specification {
     @Autowired
     ActivityService activityService
 
+    @Autowired
+    ActivitySuggestionService activitySuggestionService
+
     def createActivityDto(name, region, number, description, deadline, start, end, themesDto) {
         def activityDto = new ActivityDto()
         activityDto.setName(name)
@@ -248,6 +251,18 @@ class SpockTest extends Specification {
         activityDto.setEndingDate(DateHandler.toISOString(end))
         activityDto.setApplicationDeadline(DateHandler.toISOString(deadline))
         activityDto.setThemes(themesDto)
+        activityDto
+    }
+    
+    def createActivitySuggestionDto(name, region, number, description, deadline, start, end){
+        def activitySuggestionDto = new ActivitySuggestionDto()
+        activityDto.setName(name)
+        activityDto.setRegion(region)
+        activityDto.setParticipantsNumberLimit(number)
+        activityDto.setDescription(description)
+        activityDto.setStartingDate(DateHandler.toISOString(start))
+        activityDto.setEndingDate(DateHandler.toISOString(end))
+        activityDto.setApplicationDeadline(DateHandler.toISOString(deadline))
         activityDto
     }
 
@@ -333,6 +348,7 @@ class SpockTest extends Specification {
         reportRepository.deleteAll()
         activityRepository.deleteAllActivityTheme()
         activityRepository.deleteAll()
+        activitySuggestionRepository.deleteAll()
         authUserRepository.deleteAll()
         userRepository.deleteAll()
         institutionRepository.deleteAll()
