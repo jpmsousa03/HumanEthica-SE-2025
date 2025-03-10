@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.crypto.password.PasswordEncoder
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivityDto
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivitySuggestionDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.AssessmentRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.AssessmentService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment
@@ -38,6 +39,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserReposi
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.InstitutionService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.repository.InstitutionRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivitySuggestionRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.ActivityService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.repository.ThemeRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.ThemeService
@@ -236,10 +238,11 @@ class SpockTest extends Specification {
     ActivityRepository activityRepository
 
     @Autowired
-    ActivityService activityService
+    ActivitySuggestionRepository activitySuggestionRepository
 
     @Autowired
-    ActivitySuggestionService activitySuggestionService
+    ActivityService activityService
+
 
     def createActivityDto(name, region, number, description, deadline, start, end, themesDto) {
         def activityDto = new ActivityDto()
@@ -256,14 +259,14 @@ class SpockTest extends Specification {
     
     def createActivitySuggestionDto(name, region, number, description, deadline, start, end){
         def activitySuggestionDto = new ActivitySuggestionDto()
-        activityDto.setName(name)
-        activityDto.setRegion(region)
-        activityDto.setParticipantsNumberLimit(number)
-        activityDto.setDescription(description)
-        activityDto.setStartingDate(DateHandler.toISOString(start))
-        activityDto.setEndingDate(DateHandler.toISOString(end))
-        activityDto.setApplicationDeadline(DateHandler.toISOString(deadline))
-        activityDto
+        activitySuggestionDto.setName(name)
+        activitySuggestionDto.setRegion(region)
+        activitySuggestionDto.setParticipantsNumberLimit(number)
+        activitySuggestionDto.setDescription(description)
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(start))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(end))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(deadline))
+        activitySuggestionDto
     }
 
 

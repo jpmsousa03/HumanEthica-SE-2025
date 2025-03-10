@@ -78,11 +78,6 @@ class BeanConfiguration {
     }
 
     @Bean
-    ActivitySuggestionService activitySuggestionService(){
-        return new ActivitySuggestionService()
-    }
-
-    @Bean
     EnrollmentService enrollmentService() {
         return new EnrollmentService()
     }

@@ -72,6 +72,7 @@ public enum ErrorMessage {
     ACTIVITY_SUGGESTION_ALREADY_EXISTS("The activity suggestion was already suggested"),
     ACTIVITY_SUGGESTION_APPLICATION_DEADLINE_INVALID("The activity suggestion application deadline should be at least 7 days after it's creation"),
     ACTIVITY_SUGGESTION_NOT_FOUND("ActivitySuggestion not found with id %d"),
+    ACTIVITY_SUGGESTION_INVALID("ActivitySuggestion is invalid"),
     ;
     public final String label;
     ;
