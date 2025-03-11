@@ -116,6 +116,8 @@ public class ActivityService {
         return new ActivityDto(activity, true);
     }
 
+    // ACTIVITY SUGGESTION
+
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public List<ActivitySuggestionDto> getActivitySuggestions() {
         return activitySuggestionRepository.findAll().stream()

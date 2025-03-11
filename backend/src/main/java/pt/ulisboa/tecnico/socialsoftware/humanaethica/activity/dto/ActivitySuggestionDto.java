@@ -16,8 +16,8 @@ public class ActivitySuggestionDto {
     private String applicationDeadline;
     private String state;
     private String creationDate;
-    private InstitutionDto institution;
-    private Volunteer volunteer;
+    private int institutionId;
+    private int volunteerId;
 
     public ActivitySuggestionDto() {}
 
@@ -32,14 +32,8 @@ public class ActivitySuggestionDto {
         this.startingDate = DateHandler.toISOString(activitySuggestion.getStartingDate());
         this.endingDate = DateHandler.toISOString(activitySuggestion.getEndingDate());
         this.applicationDeadline = DateHandler.toISOString(activitySuggestion.getApplicationDeadline());
-        
-        if (activitySuggestion.getInstitution() != null) {
-            this.institution = new InstitutionDto(activitySuggestion.getInstitution());
-        }
-
-        if (deepCopyVolunteer && activitySuggestion.getVolunteer() != null) {
-            this.volunteer = new Volunteer(activitySuggestion.getVolunteer());
-        }
+        this.volunteerId = activitySuggestion.getVolunteer().getId();
+        this.institutionId = activitySuggestion.getInstitution().getId();
     }
 
     public Integer getId() { return id; }
@@ -72,11 +66,11 @@ public class ActivitySuggestionDto {
     public String getApplicationDeadline() { return applicationDeadline; }
     public void setApplicationDeadline(String applicationDeadline) { this.applicationDeadline = applicationDeadline; }
 
-    public InstitutionDto getInstitution() { return institution; }
-    public void setInstitution(InstitutionDto institution) { this.institution = institution; }
+    public int getInstitutionId() { return institutionId; }
+    public void setInstitutionId(int institutionId) { this.institutionId = institutionId;}
 
-    public Volunteer getVolunteer() { return volunteer; }
-    public void setVolunteer(Volunteer volunteer) { this.volunteer = volunteer; }
+    public int getVolunteerId() { return volunteerId; }
+    public void setVolunteerId(int volunteerId) { this.volunteerId = volunteerId; }
 
     @Override
     public String toString() {
@@ -91,8 +85,8 @@ public class ActivitySuggestionDto {
                 ", applicationDeadline='" + applicationDeadline + '\'' +
                 ", state='" + state + '\'' +
                 ", creationDate='" + creationDate + '\'' +
-                ", institution=" + institution +
-                ", volunteer=" + volunteer +
+                ", institutionId=" + institutionId +
+                ", volunteerId=" + volunteerId +
                 '}';
     }
 }
