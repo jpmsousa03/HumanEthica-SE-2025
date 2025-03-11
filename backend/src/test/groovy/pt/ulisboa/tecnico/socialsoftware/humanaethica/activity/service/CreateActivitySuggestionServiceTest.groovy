@@ -58,7 +58,7 @@ class CreateActivitySuggestionServiceTest extends SpockTest {
     }
 
         @Unroll
-    def 'invalid arguments: description=#description | volunteerId=#volunteerId | institutionId=#institutionId'() {
+    def 'invalid arguments: volunteerId=#volunteerId | institutionId=#institutionId'() {
         given: "an activity dto"
 
         def activitySuggestionDto = createActivitySuggestionDto(ACTIVITY_NAME_1,ACTIVITY_REGION_1,1, ACTIVITY_DESCRIPTION_1,
@@ -74,11 +74,11 @@ class CreateActivitySuggestionServiceTest extends SpockTest {
         activitySuggestionRepository.findAll().size() == 0
 
         where:
-        description            | volunteerId | institutionId  || errorMessage
-        ACTIVITY_DESCRIPTION_1 | null        | EXIST          || ErrorMessage.USER_NOT_FOUND         // Null volunteerId
-        ACTIVITY_DESCRIPTION_1 | NO_EXIST    | EXIST          || ErrorMessage.USER_NOT_FOUND         // Non-existent volunteer
-        ACTIVITY_DESCRIPTION_1 | EXIST       | null           || ErrorMessage.INSTITUTION_NOT_FOUND  // Null institutionId
-        ACTIVITY_DESCRIPTION_1 | EXIST       | NO_EXIST       || ErrorMessage.INSTITUTION_NOT_FOUND  // Non-existent institution
+        volunteerId | institutionId  || errorMessage
+        null        | EXIST          || ErrorMessage.USER_NOT_FOUND         // Null volunteerId
+        NO_EXIST    | EXIST          || ErrorMessage.USER_NOT_FOUND         // Non-existent volunteer
+        EXIST       | null           || ErrorMessage.INSTITUTION_NOT_FOUND  // Null institutionId
+        EXIST       | NO_EXIST       || ErrorMessage.INSTITUTION_NOT_FOUND  // Non-existent institution
 
   } 
 
