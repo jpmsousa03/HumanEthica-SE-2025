@@ -1,7 +1,7 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica
 
 import org.springframework.http.HttpHeaders
-import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClient
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -271,6 +271,9 @@ class SpockTest extends Specification {
     public static final int MAX_REVIEW_LENGTH = 100
     public static final String MEMBER_REVIEW = "The volunteer did an excellent job."
     public static final String VOLUNTEER_REVIEW = "The activity was fun."
+    public static final int RATING_1 = 1
+    public static final int RATING_2 = 2
+    public static final int RATING_3 = 3
 
     def createParticipation(activity, volunteer, participationDto ) {
         participationDto.volunteerId = volunteer.getId()
@@ -320,6 +323,11 @@ class SpockTest extends Specification {
         return report
     }
 
+    // volunteer
+    public static final int VOLUNTEER_ID = 123
+    public static final int VOLUNTEER_ID_2 = 321
+    public static final String SHORT_BIO = "Hello! I am a volunteer"
+
     // clean database
 
     def deleteAll() {
@@ -333,6 +341,7 @@ class SpockTest extends Specification {
         userRepository.deleteAll()
         institutionRepository.deleteAll()
         themeRepository.deleteAll()
+        volunteerProfileRepository.deleteAll()
 
     }
 
