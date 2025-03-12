@@ -154,4 +154,15 @@ public class ActivityService {
         return new ActivitySuggestionDto(activitySuggestion, true);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public List<ActivitySuggestionDto> getActivitySuggestionsByInstitution(Integer institutionId) {
+        if (institutionId == null) throw  new HEException(INSTITUTION_NOT_FOUND);
+        institutionRepository.findById(institutionId).orElseThrow(() -> new HEException(INSTITUTION_NOT_FOUND, institutionId));
+
+        return activitySuggestionRepository.getActivitySuggestionsByInstitutionId(institutionId).stream()
+                .map(activitySuggestion -> new ActivitySuggestionDto(activitySuggestion,true))
+                .sorted(Comparator.comparing(ActivitySuggestionDto::getName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+    }
+
 }

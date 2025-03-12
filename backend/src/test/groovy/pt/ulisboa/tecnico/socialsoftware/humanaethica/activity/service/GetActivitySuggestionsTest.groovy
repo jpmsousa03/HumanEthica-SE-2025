@@ -4,14 +4,21 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.boot.test.context.TestConfiguration
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.BeanConfiguration
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.SpockTest
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.ActivitySuggestion
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivitySuggestionDto
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution
 
 @DataJpaTest
 class GetActivitySuggestionServiceTest extends SpockTest {
 
+    def institution
+
     def setup(){
-        def institution = institutionService.getDemoInstitution()
-        def volunteer = authUserService.loginDemoVolunteerAuth().getUser()
+        institution = institutionService.getDemoInstitution()
+        def volunteer = createVolunteer(USER_1_NAME, USER_1_PASSWORD, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
         given: "activity info"
         def activitySuggestionDto = createActivitySuggestionDto(ACTIVITY_NAME_1, ACTIVITY_REGION_1 , 3, ACTIVITY_DESCRIPTION_1, IN_SEVEN_DAYS, IN_TEN_DAYS, IN_TWELVE_DAYS)
         and: "an activity"
@@ -25,7 +32,7 @@ class GetActivitySuggestionServiceTest extends SpockTest {
 
     def 'get two activity suggestions' (){
         when:
-        def result = activitySuggestionService.getActivitySuggestionsByInstitution(institution.getId())
+        def result = activityService.getActivitySuggestionsByInstitution(institution.getId())
 
         then:
         result.size() == 2
