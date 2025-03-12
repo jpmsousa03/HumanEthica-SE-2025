@@ -5,6 +5,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto.VolunteerProfileDto;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
+import org.springframework.security.core.Authentication;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.security.Principal;
 
 
@@ -14,10 +18,11 @@ public class VolunteerProfileController {
     @Autowired
     private VolunteerProfileService volunteerProfileService;
 
-    @PostMapping("/{volunteer_id}")
+    @PostMapping()
     @PreAuthorize("(hasRole('ROLE_VOLUNTEER'))")
-    public VolunteerProfileDto createVolunteerProfile(Principal principal, @PathVariable Integer volunteerId, @Valid @RequestBody VolunteerProfileDto volunteerProfileDto){
-        return volunteerProfileService.createVolunteerProfile(volunteerId, volunteerProfileDto);
+    public VolunteerProfileDto createVolunteerProfile(Principal principal, @Valid @RequestBody VolunteerProfileDto volunteerProfileDto){
+        int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();
+        return volunteerProfileService.createVolunteerProfile(userId, volunteerProfileDto);
     }
 
     @GetMapping("/{volunteer_id}")

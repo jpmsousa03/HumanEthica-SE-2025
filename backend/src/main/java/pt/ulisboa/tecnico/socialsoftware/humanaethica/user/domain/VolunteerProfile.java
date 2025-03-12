@@ -17,7 +17,6 @@ public class VolunteerProfile {
     private static final int SHORT_BIO_MIN_LENGHT = 10;
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @OneToOne(cascade = CascadeType.ALL)
@@ -43,7 +42,7 @@ public class VolunteerProfile {
         updateParticipations();
         updateEnrollments();
         updateAssessments();
-
+//add and remove4
         //participation invariants verified here
         setSelectedParticipations(volunteerProfileDto.getSelectedParticipations());
 
