@@ -22,9 +22,10 @@ public class ActivitySuggestionController {
 
     private static final Logger logger = LoggerFactory.getLogger(ActivityController.class);
 
-    @GetMapping("/activitysuggestions")
-    public List<ActivitySuggestionDto> getActivitySuggestions(Principal principal) {
-        return activityService.getActivitySuggestions();
+    @GetMapping("/institutions/{institutionId}/activitysuggestions")
+    @PreAuthorize("hasRole('ROLE_MEMBER') and hasPermission(#institutionId, 'INSTITUTION.MEMBER')")
+    public List<ActivitySuggestionDto> getActivitySuggestions(Principal principal, @PathVariable Integer institutionId) {
+        return activityService.getActivitySuggestionsByInstitution(institutionId);
     }
     
     @PostMapping("/institutions/{institutionId}/activitysuggestions")
@@ -32,7 +33,9 @@ public class ActivitySuggestionController {
     public ActivitySuggestionDto createActivitySuggestion(Principal principal, 
             @PathVariable Integer institutionId, 
             @Valid @RequestBody ActivitySuggestionDto activitySuggestionDto) {
-        int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();
+            Authentication auth = (Authentication) principal;
+            AuthUser authUser = (AuthUser) auth.getPrincipal();
+            int userId = authUser.getUser().getId();
         return activityService.createActivitySuggestion(userId, institutionId, activitySuggestionDto);
     }
 }
