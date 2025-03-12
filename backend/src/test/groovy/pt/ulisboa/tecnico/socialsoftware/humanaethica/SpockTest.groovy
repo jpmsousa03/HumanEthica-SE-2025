@@ -24,6 +24,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institu
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.VolunteerProfileRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.ReportRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.ReportService
@@ -327,6 +328,8 @@ class SpockTest extends Specification {
     public static final int VOLUNTEER_ID = 123
     public static final int VOLUNTEER_ID_2 = 321
     public static final String SHORT_BIO = "Hello! I am a volunteer"
+
+    VolunteerProfileRepository volunteerProfileRepository;
 
     // clean database
 
