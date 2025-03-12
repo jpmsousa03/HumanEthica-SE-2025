@@ -6,7 +6,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollme
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteer_profile.domain.VolunteerProfile;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.VolunteerProfile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +26,7 @@ public class Volunteer extends User {
     @OneToMany(mappedBy = "volunteer")
     private List<Report> reports = new ArrayList<>();
 
-    @OneToOne(mappedBy = "volunteer")
+    @OneToOne(mappedBy = "volunteer", cascade = CascadeType.PERSIST, orphanRemoval = true)
     private VolunteerProfile profile;
 
     public Volunteer() {
@@ -55,17 +55,17 @@ public class Volunteer extends User {
 
     public void setEnrollments(List<Enrollment> enrollments) {
         this.enrollments = enrollments;
-        this.profile.updateEnrollments();
+        if(this.profile != null) this.profile.updateEnrollments();
     }
 
     public void addEnrollment(Enrollment enrollment) {
         this.enrollments.add(enrollment);
-        this.profile.updateEnrollments();
+        if(this.profile != null) this.profile.updateEnrollments();
     }
 
     public void removeEnrollment(Enrollment enrollment) {
         this.enrollments.remove(enrollment);
-        this.profile.updateEnrollments();
+        if(this.profile != null) this.profile.updateEnrollments();
     }
 
     public List<Participation> getParticipations() {
@@ -74,17 +74,17 @@ public class Volunteer extends User {
 
     public void setParticipations(List<Participation> participations) {
         this.participations = participations;
-        this.profile.updateParticipations();
+        if(this.profile != null) this.profile.updateParticipations();
     }
 
     public void addParticipation(Participation participation) {
         this.participations.add(participation);
-        this.profile.updateParticipations();
+        if(this.profile != null) this.profile.updateParticipations();
     }
 
     public void deleteParticipation(Participation participation) {
         this.participations.remove(participation);
-        this.profile.updateParticipations();
+        if(this.profile != null) this.profile.updateParticipations();
     }
 
     public List<Assessment> getAssessments() {
@@ -93,14 +93,14 @@ public class Volunteer extends User {
 
     public void addAssessment(Assessment assessment) {
         this.assessments.add(assessment);
-        this.profile.updateAssesments();
+        if(this.profile != null) this.profile.updateAssessments();
     }
 
     public void deleteAssessment(Assessment assessment) {
         this.assessments.remove(assessment);
-        this.profile.updateAssesments();
+        if(this.profile != null) this.profile.updateAssessments();
     }
-    
+
     public void addReport(Report report) {
         this.reports.add(report);
     }
