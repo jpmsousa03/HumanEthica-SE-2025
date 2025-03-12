@@ -32,12 +32,6 @@ public enum ErrorMessage {
     ALL_SELECTED_PARTICIPATIONS_MUST_BE_REVIEWED("All selected participations must be reviewed"),
     NOT_ENOUGH_SELECTED_PARTICIPATIONS("You should select at least %d participations"),
     PARTICIPATIONS_NOT_FROM_VOLUNTEER("All selected participations must be from volunteer with ID:%s"),
-
-    // Volunteer Profile
-    SHORT_BIO_SHOULD_BE_AT_LEAST_TEN_CHARACTERS_LONG("Short Bio should be at least ten characters long"),
-    ALL_SELECTED_PARTICIPATIONS_MUST_BE_REVIEWED("All selected participations must be reviewed"),
-    NOT_ENOUGH_SELECTED_PARTICIPATIONS("You should select at least %d participations"),
-    PARTICIPATIONS_NOT_FROM_VOLUNTEER("All selected participations must be from volunteer with ID:%s"),
     PROFILE_ALREADY_EXISTS("Volunteer with id %d already has a profile"),
 
     // Activity
