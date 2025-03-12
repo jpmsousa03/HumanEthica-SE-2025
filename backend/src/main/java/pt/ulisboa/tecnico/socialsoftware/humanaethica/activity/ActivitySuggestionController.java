@@ -8,8 +8,6 @@ import org.springframework.web.bind.annotation.*;
 
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivitySuggestionDto;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
 
 import java.security.Principal;
@@ -19,8 +17,6 @@ import java.util.List;
 public class ActivitySuggestionController {
     @Autowired
     private ActivityService activityService;
-
-    private static final Logger logger = LoggerFactory.getLogger(ActivityController.class);
 
     @GetMapping("/institutions/{institutionId}/activitysuggestions")
     @PreAuthorize("hasRole('ROLE_MEMBER') and hasPermission(#institutionId, 'INSTITUTION.MEMBER')")

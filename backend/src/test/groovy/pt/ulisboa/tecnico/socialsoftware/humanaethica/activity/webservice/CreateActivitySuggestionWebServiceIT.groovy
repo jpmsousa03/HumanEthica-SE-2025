@@ -48,7 +48,6 @@ class CreateActivitySuggestionWebServiceIT extends SpockTest {
                 .block()
 
         then: "check response data"
-        println "Response: ${response}" // Add this line
         response.name == ACTIVITY_NAME_1
         response.region == ACTIVITY_REGION_1
         response.participantsNumberLimit == 2
@@ -78,9 +77,6 @@ class CreateActivitySuggestionWebServiceIT extends SpockTest {
         and: 'an invalid description'
         activitySuggestionDto.description = "12"
 
-        expect: 'Institution exists before sending request'
-        assert institutionRepository.existsById(institutionId) // Debugging
-
         when: 'the volunteer registers the activity'
         webClient.post()
                 .uri('/institutions/' + institutionId + '/activitysuggestions')
@@ -92,8 +88,8 @@ class CreateActivitySuggestionWebServiceIT extends SpockTest {
 
         then: "check response status"
         def error = thrown(WebClientResponseException)
-        println("Error status code: " + error.statusCode) // Debugging
-        error.statusCode == HttpStatus.BAD_REQUEST // Expected: 400, Check if it's actually 404
+        println("Error status code: " + error.statusCode)
+        error.statusCode == HttpStatus.BAD_REQUEST 
         activitySuggestionRepository.count() == 0
 
         cleanup:

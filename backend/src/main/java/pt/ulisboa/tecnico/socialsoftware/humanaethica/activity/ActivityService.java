@@ -13,7 +13,6 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.repository.Ins
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivitySuggestionRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.domain.Theme;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.dto.ThemeDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.repository.ThemeRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member;
@@ -25,7 +24,6 @@ import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMes
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ActivityService {
@@ -121,7 +119,7 @@ public class ActivityService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public List<ActivitySuggestionDto> getActivitySuggestions() {
         return activitySuggestionRepository.findAll().stream()
-                .map(activitySuggestion -> new ActivitySuggestionDto(activitySuggestion,true))
+                .map(activitySuggestion -> new ActivitySuggestionDto(activitySuggestion))
                 .sorted(Comparator.comparing(ActivitySuggestionDto::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
@@ -142,7 +140,7 @@ public class ActivityService {
     
         activitySuggestionRepository.save(activitySuggestion);
 
-        return new ActivitySuggestionDto(activitySuggestion, true);
+        return new ActivitySuggestionDto(activitySuggestion);
     }
     
 
@@ -153,7 +151,7 @@ public class ActivityService {
 
         activitySuggestion.validate();
 
-        return new ActivitySuggestionDto(activitySuggestion, true);
+        return new ActivitySuggestionDto(activitySuggestion);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -162,7 +160,7 @@ public class ActivityService {
         institutionRepository.findById(institutionId).orElseThrow(() -> new HEException(INSTITUTION_NOT_FOUND, institutionId));
 
         return activitySuggestionRepository.getActivitySuggestionsByInstitutionId(institutionId).stream()
-                .map(activitySuggestion -> new ActivitySuggestionDto(activitySuggestion,true))
+                .map(activitySuggestion -> new ActivitySuggestionDto(activitySuggestion))
                 .sorted(Comparator.comparing(ActivitySuggestionDto::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }

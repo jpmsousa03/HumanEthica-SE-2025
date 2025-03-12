@@ -1,8 +1,6 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto;
 
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.ActivitySuggestion;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.dto.InstitutionDto;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
 
 public class ActivitySuggestionDto {
@@ -21,7 +19,7 @@ public class ActivitySuggestionDto {
 
     public ActivitySuggestionDto() {}
 
-    public ActivitySuggestionDto(ActivitySuggestion activitySuggestion, boolean deepCopyVolunteer) {
+    public ActivitySuggestionDto(ActivitySuggestion activitySuggestion) {
         this.id = activitySuggestion.getId();
         this.name = activitySuggestion.getName();
         this.region = activitySuggestion.getRegion();
