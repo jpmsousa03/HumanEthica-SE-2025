@@ -24,7 +24,7 @@ public class ActivitySuggestionController {
 
     @GetMapping("/institutions/{institutionId}/activitysuggestions")
     @PreAuthorize("hasRole('ROLE_MEMBER') and hasPermission(#institutionId, 'INSTITUTION.MEMBER')")
-    public List<ActivitySuggestionDto> getActivitySuggestions(Principal principal, @PathVariable Integer institutionId) {
+    public List<ActivitySuggestionDto> getActivitySuggestions(@PathVariable Integer institutionId) {
         return activityService.getActivitySuggestionsByInstitution(institutionId);
     }
     
