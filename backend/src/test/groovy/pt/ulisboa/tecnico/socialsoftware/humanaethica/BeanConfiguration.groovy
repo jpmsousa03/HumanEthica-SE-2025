@@ -17,6 +17,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.EnrollmentServi
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.ReportService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.UserApplicationalService
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.VolunteerProfileService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.InstitutionService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.ActivityService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.ThemeService
@@ -121,6 +122,11 @@ class BeanConfiguration {
     @Bean
     DemoService demoService() {
         return new DemoService();
+    }
+
+    @Bean
+    VolunteerProfileService volunteerProfileService() {
+        return new VolunteerProfileService();
     }
 
     @Bean

@@ -24,7 +24,6 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institu
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.VolunteerProfileRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.ReportRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.ReportService
@@ -36,6 +35,9 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.UserService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto.VolunteerProfileDto
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.VolunteerProfileRepository
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.VolunteerProfileService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.InstitutionService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.repository.InstitutionRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository
@@ -282,6 +284,20 @@ class SpockTest extends Specification {
         participationRepository.save(participation)
         return participation
     }
+
+    def createParticipationDto(activityId, volunteerId, memberRating, volunteerRating, memberReview, volunteerReview, acceptanceDate) {
+        def participationDto = new ParticipationDto()
+        participationDto.setActivityId(activityId)
+        participationDto.setVolunteerId(volunteerId)
+        participationDto.setMemberRating(memberRating)
+        participationDto.setVolunteerRating(volunteerRating)
+        participationDto.setMemberReview(memberReview)
+        participationDto.setVolunteerReview(volunteerReview)
+        participationDto.setAcceptanceDate(DateHandler.toISOString(acceptanceDate))
+        participationDto
+    }
+
+
     @Autowired
     ParticipationService participationService
     @Autowired
@@ -329,7 +345,39 @@ class SpockTest extends Specification {
     public static final int VOLUNTEER_ID_2 = 321
     public static final String SHORT_BIO = "Hello! I am a volunteer"
 
-    VolunteerProfileRepository volunteerProfileRepository;
+    @Autowired
+    VolunteerProfileService volunteerProfileService
+    @Autowired
+    VolunteerProfileRepository volunteerProfileRepository
+
+    def createVolunteerProfileDto(volunteer, shortBio, participations) {
+        def volunteerProfileDto = new VolunteerProfileDto()
+        volunteerProfileDto.setId(volunteer.getId())
+        volunteerProfileDto.setShortBio(shortBio)
+        volunteerProfileDto.setSelectedParticipations(participations)
+
+        if (volunteer.getParticipations() == null)
+            volunteerProfileDto.setNumTotalParticipations(0)
+        else
+            volunteerProfileDto.setNumTotalParticipations(volunteer.getParticipations().size())
+
+        if (volunteer.getEnrollments() == null)
+            volunteerProfileDto.setNumTotalEnrollments(0)
+        else
+            volunteerProfileDto.setNumTotalEnrollments(volunteer.getEnrollments().size())
+
+        if (volunteer.getAssessments() == null)
+            volunteerProfileDto.setNumTotalAssessments(0)
+        else
+            volunteerProfileDto.setNumTotalAssessments(volunteer.getAssessments().size())
+
+        if (volunteer.getAverageRating() == null)
+            volunteerProfileDto.setAverageRating(0)
+        else
+            volunteerProfileDto.setAverageRating(volunteer.getAverageRating())
+        volunteerProfileDto
+    }
+
 
     // clean database
 
@@ -344,6 +392,7 @@ class SpockTest extends Specification {
         userRepository.deleteAll()
         institutionRepository.deleteAll()
         themeRepository.deleteAll()
+        volunteerProfileRepository.deleteAll()
 
     }
 
