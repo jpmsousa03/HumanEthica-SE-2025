@@ -42,8 +42,7 @@ public class VolunteerProfile {
         updateParticipations();
         updateEnrollments();
         updateAssessments();
-//add and remove4
-        //participation invariants verified here
+
         setSelectedParticipations(volunteerProfileDto.getSelectedParticipations());
 
         shortBioLongerThanTenCharacters();
@@ -79,7 +78,15 @@ public class VolunteerProfile {
     }
 
     public void setSelectedParticipations(List<Participation> selectedParticipations) {
-        this.selectedParticipations = selectedParticipations;
+        if (selectedParticipations != null) {
+            for (Participation participation : selectedParticipations)
+                this.selectedParticipations.add(participation);
+        }
+        participations_invariants();
+    }
+
+    public void addSelectedParticipation(Participation participation) {
+        this.selectedParticipations.add(participation);
         participations_invariants();
     }
 
@@ -159,7 +166,6 @@ public class VolunteerProfile {
         participationsAreReviewed();
         enoughSelectedParticipations();
     }
-
 
     public void participationsAreReviewed() {
         for (Participation participation : this.selectedParticipations) {

@@ -10,6 +10,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.VolunteerProfi
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto.VolunteerProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationRepository;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
 
 import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.*;
 
@@ -19,6 +21,8 @@ public class VolunteerProfileService {
     UserRepository userRepository;
     @Autowired
     VolunteerProfileRepository volunteerProfileRepository;
+    @Autowired
+    ParticipationRepository participationRepository;
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public VolunteerProfileDto getVolunteerProfile(Integer userId) {
@@ -38,6 +42,14 @@ public class VolunteerProfileService {
 
         if (volunteerProfileRepository.getVolunteerProfileById(userId) != null)
             throw new HEException(PROFILE_ALREADY_EXISTS, userId);
+
+        if (volunteerProfileDto.getSelectedParticipations() != null) {
+            for (Participation participation : volunteerProfileDto.getSelectedParticipations()) {
+                if (!participationRepository.getParticipationsForVolunteerId(userId).contains(participation)) {
+                    throw new HEException(INVALID_OR_UNEXISTING_PARTICIPATIONS);
+                }
+            }
+        }
 
         VolunteerProfile volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto);
 

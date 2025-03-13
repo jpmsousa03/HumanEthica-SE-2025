@@ -33,6 +33,7 @@ public enum ErrorMessage {
     NOT_ENOUGH_SELECTED_PARTICIPATIONS("You should select at least %d participations"),
     PARTICIPATIONS_NOT_FROM_VOLUNTEER("All selected participations must be from volunteer with ID:%s"),
     PROFILE_ALREADY_EXISTS("Volunteer with id %d already has a profile"),
+    INVALID_OR_UNEXISTING_PARTICIPATIONS("There are invalid or unexisting participations to be selected"),
 
     // Activity
     ACTIVITY_NOT_FOUND("Activity not found with id %d"),

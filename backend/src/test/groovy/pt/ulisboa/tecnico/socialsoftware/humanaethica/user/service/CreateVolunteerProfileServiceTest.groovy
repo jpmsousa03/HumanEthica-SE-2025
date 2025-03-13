@@ -23,6 +23,7 @@ class CreateVolunteerProfileServiceTest extends SpockTest {
     def volunteer
     def volunteerProfileDto
     def volunteer_id
+    def activity
 
     def setup() {
         given: "volunteer with a profile on the database"
@@ -36,6 +37,13 @@ class CreateVolunteerProfileServiceTest extends SpockTest {
         def volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto)
         volunteerProfileRepository.save(volunteerProfile)
 
+        and: "an activity"
+        def institution = institutionService.getDemoInstitution()
+        def activityDto = createActivityDto(ACTIVITY_NAME_1,ACTIVITY_REGION_1,1,ACTIVITY_DESCRIPTION_1,
+                THREE_DAYS_AGO,TWO_DAYS_AGO,ONE_DAY_AGO,null)
+        activity = new Activity(activityDto, institution, new ArrayList<>())
+        activityRepository.save(activity)
+
     }
 
     def "Create a profile for a volunteer"() {
@@ -45,12 +53,6 @@ class CreateVolunteerProfileServiceTest extends SpockTest {
         def id = another_volunteer.getId()
 
         and: "participation where he participated"
-        def institution = institutionService.getDemoInstitution()
-        def activityDto = createActivityDto(ACTIVITY_NAME_1,ACTIVITY_REGION_1,1,ACTIVITY_DESCRIPTION_1,
-                THREE_DAYS_AGO,TWO_DAYS_AGO,ONE_DAY_AGO,null)
-        def activity = new Activity(activityDto, institution, new ArrayList<>())
-        activityRepository.save(activity)
-
         def participationDto = new ParticipationDto()
         participationDto.memberRating = RATING_1
         participationDto.memberReview = MEMBER_REVIEW
@@ -102,4 +104,30 @@ class CreateVolunteerProfileServiceTest extends SpockTest {
 
     @TestConfiguration
     static class LocalBeanConfiguration extends BeanConfiguration {}
+
+    def "create a profile with selected participations that are not in the database"() {
+        given: "another volunteer"
+        def another_volunteer = new Volunteer(USER_2_NAME, USER_2_USERNAME, USER_2_EMAIL, AuthUser.Type.NORMAL, State.APPROVED)
+        userRepository.save(another_volunteer)
+        def id = another_volunteer.getId()
+
+        and: "participation not in database (not associated with the volunteer)"
+        def participationDto = new ParticipationDto()
+        participationDto.memberRating = RATING_1
+        participationDto.memberReview = MEMBER_REVIEW
+        def participation = createParticipation(activity, volunteer, participationDto)
+
+        and: "profile data"
+        def profileDto = new VolunteerProfileDto()
+        profileDto.id = id
+        profileDto.shortBio = SHORT_BIO
+        profileDto.selectedParticipations = [participation]
+
+        when:
+        volunteerProfileService.createVolunteerProfile(id, profileDto)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == ErrorMessage.INVALID_OR_UNEXISTING_PARTICIPATIONS
+    }
 }
