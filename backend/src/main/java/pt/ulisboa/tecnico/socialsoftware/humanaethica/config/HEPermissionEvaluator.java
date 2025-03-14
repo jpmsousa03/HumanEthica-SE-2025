@@ -67,6 +67,8 @@ public class HEPermissionEvaluator implements PermissionEvaluator {
                     Participation participation1 = participationRepository.findById(id).orElse(null);
                     if (participation1 == null) return false;
                     return participation1.getVolunteer().getId().equals(((Volunteer)authUser.getUser()).getId());
+                case "INSTITUTION.MEMBER":
+                    return ((Member)authUser.getUser()).getInstitution().getId().equals(id);
                 default:
                     return false;
             }

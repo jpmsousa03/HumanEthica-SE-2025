@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollment;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.ActivitySuggestion;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
 
@@ -25,6 +26,9 @@ public class Volunteer extends User {
     @OneToMany(mappedBy = "volunteer")
     private List<Report> reports = new ArrayList<>();
 
+    @OneToMany (cascade = CascadeType.ALL, mappedBy = "volunteer", orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ActivitySuggestion> suggestedActivities = new ArrayList<>();
+
     public Volunteer() {
     }
 
@@ -34,6 +38,15 @@ public class Volunteer extends User {
 
     public Volunteer(String name, State state) {
         super(name, Role.VOLUNTEER, state);
+    }
+
+    public Volunteer(Volunteer volunteer) {
+        super(volunteer.getName(), volunteer.getUsername(), volunteer.getEmail(), Role.VOLUNTEER, volunteer.getAuthUser().getType(), volunteer.getState());
+        this.enrollments = new ArrayList<>(volunteer.getEnrollments());
+        this.participations = new ArrayList<>(volunteer.getParticipations());
+        this.assessments = new ArrayList<>(volunteer.getAssessments());
+        this.reports = new ArrayList<>(volunteer.getReports());
+        this.suggestedActivities = new ArrayList<>(volunteer.getSuggestedActivities());
     }
 
     public List<Enrollment> getEnrollments() {
@@ -90,5 +103,13 @@ public class Volunteer extends User {
 
     public List<Report> getReports() {
         return reports;
+    }
+
+    public List<ActivitySuggestion> getSuggestedActivities() {
+        return suggestedActivities;
+    }
+
+    public void addSuggestedActivity(ActivitySuggestion suggestedActivity) {
+        this.suggestedActivities.add(suggestedActivity);
     }
 }
