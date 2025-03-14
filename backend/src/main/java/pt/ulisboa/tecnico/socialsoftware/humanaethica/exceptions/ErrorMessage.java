@@ -74,10 +74,16 @@ public enum ErrorMessage {
     REPORT_ACTIVTIY_IS_ALREADY_REPORTED("The activity is already reported"),
     REPORT_AFTER_ACTIVTY_CLOSED("The activity period is already closed"),
     REPORT_NOT_FOUND("Report not found with id %d"),
+    
+    // ActivitySuggestion
+    ACTIVITY_SUGGESTION_DESCRIPTION_INVALID("The activity suggestion description must have 10 or more characters"),
+    ACTIVITY_SUGGESTION_ALREADY_EXISTS("The activity suggestion was already suggested"),
+    ACTIVITY_SUGGESTION_APPLICATION_DEADLINE_INVALID("The activity suggestion application deadline should be at least 7 days after it's creation"),
+    ACTIVITY_SUGGESTION_NOT_FOUND("ActivitySuggestion not found with id %d"),
+    ACTIVITY_SUGGESTION_INVALID("ActivitySuggestion is invalid"),
     ;
-
     public final String label;
-
+    ;
     ErrorMessage(String label) {
         this.label = label;
     }

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.crypto.password.PasswordEncoder
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivityDto
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivitySuggestionDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.AssessmentRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.AssessmentService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment
@@ -41,6 +42,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.VolunteerProfileServi
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.InstitutionService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.repository.InstitutionRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivitySuggestionRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.ActivityService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.repository.ThemeRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.ThemeService
@@ -73,6 +75,9 @@ class SpockTest extends Specification {
     public static final LocalDateTime IN_ONE_DAY = DateHandler.now().plusDays(1)
     public static final LocalDateTime IN_TWO_DAYS = DateHandler.now().plusDays(2)
     public static final LocalDateTime IN_THREE_DAYS = DateHandler.now().plusDays(3)
+    public static final LocalDateTime IN_SEVEN_DAYS = DateHandler.now().plusDays(7).plusHours(1)
+    public static final LocalDateTime IN_TEN_DAYS = DateHandler.now().plusDays(10)
+    public static final LocalDateTime IN_TWELVE_DAYS = DateHandler.now().plusDays(12)
 
     // institution
 
@@ -220,7 +225,7 @@ class SpockTest extends Specification {
         theme
     }
 
-    // activity
+    // activity & activity suggestion
     public static final Integer ACTIVITY_ID = 2025
     public static final String ACTIVITY_NAME_1 = "activity name 1"
     public static final String ACTIVITY_NAME_2 = "activity name 2"
@@ -231,11 +236,16 @@ class SpockTest extends Specification {
     public static final String ACTIVITY_DESCRIPTION_2 = "activity description 2"
     public static final String ACTIVITY_SUSPENSION_JUSTIFICATION_VALID = "This is a valid justification."
 
+
     @Autowired
     ActivityRepository activityRepository
 
     @Autowired
+    ActivitySuggestionRepository activitySuggestionRepository
+
+    @Autowired
     ActivityService activityService
+
 
     def createActivityDto(name, region, number, description, deadline, start, end, themesDto) {
         def activityDto = new ActivityDto()
@@ -248,6 +258,18 @@ class SpockTest extends Specification {
         activityDto.setApplicationDeadline(DateHandler.toISOString(deadline))
         activityDto.setThemes(themesDto)
         activityDto
+    }
+    
+    def createActivitySuggestionDto(name, region, number, description, deadline, start, end){
+        def activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setName(name)
+        activitySuggestionDto.setRegion(region)
+        activitySuggestionDto.setParticipantsNumberLimit(number)
+        activitySuggestionDto.setDescription(description)
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(start))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(end))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(deadline))
+        activitySuggestionDto
     }
 
 
@@ -375,6 +397,7 @@ class SpockTest extends Specification {
         reportRepository.deleteAll()
         activityRepository.deleteAllActivityTheme()
         activityRepository.deleteAll()
+        activitySuggestionRepository.deleteAll()
         authUserRepository.deleteAll()
         userRepository.deleteAll()
         institutionRepository.deleteAll()
