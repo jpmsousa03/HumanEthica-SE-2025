@@ -221,7 +221,7 @@ class SpockTest extends Specification {
     }
 
     // activity
-
+    public static final Integer ACTIVITY_ID = 2025
     public static final String ACTIVITY_NAME_1 = "activity name 1"
     public static final String ACTIVITY_NAME_2 = "activity name 2"
     public static final String ACTIVITY_NAME_3 = "activity name 3"
@@ -284,19 +284,6 @@ class SpockTest extends Specification {
         participationRepository.save(participation)
         return participation
     }
-
-    def createParticipationDto(activityId, volunteerId, memberRating, volunteerRating, memberReview, volunteerReview, acceptanceDate) {
-        def participationDto = new ParticipationDto()
-        participationDto.setActivityId(activityId)
-        participationDto.setVolunteerId(volunteerId)
-        participationDto.setMemberRating(memberRating)
-        participationDto.setVolunteerRating(volunteerRating)
-        participationDto.setMemberReview(memberReview)
-        participationDto.setVolunteerReview(volunteerReview)
-        participationDto.setAcceptanceDate(DateHandler.toISOString(acceptanceDate))
-        participationDto
-    }
-
 
     @Autowired
     ParticipationService participationService

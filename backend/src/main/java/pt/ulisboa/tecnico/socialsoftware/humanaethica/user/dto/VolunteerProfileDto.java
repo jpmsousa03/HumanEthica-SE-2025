@@ -3,9 +3,12 @@ package pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto;
 import static org.junit.jupiter.api.DynamicTest.stream;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.VolunteerProfile;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User.Role;
 
 public class VolunteerProfileDto {
     private int id;
@@ -14,18 +17,22 @@ public class VolunteerProfileDto {
     private int numTotalEnrollments;
     private double averageRating;
     private String shortBio;
-    private List<Participation> selectedParticipations;
+    private List<ParticipationDto> selectedParticipations;
 
     public VolunteerProfileDto() {}
 
     public VolunteerProfileDto(VolunteerProfile profile) {
         this.id = profile.getId();
         this.shortBio = profile.getShortBio();
-        this.numTotalParticipations = profile.getParticipations();
-        this.numTotalAssessments = profile.getAssessments();
-        this.numTotalEnrollments = profile.getEnrollments();
+        this.numTotalParticipations = profile.getNumTotalParticipations();
+        this.numTotalAssessments = profile.getNumTotalAssessments();
+        this.numTotalEnrollments = profile.getNumTotalEnrollments();
         this.averageRating = profile.getAverageRating();
-        this.selectedParticipations = profile.getSelectedParticipations();
+        this.selectedParticipations = new ArrayList<>();
+
+        for(Participation participation : profile.getSelectedParticipations()) {
+            this.selectedParticipations.add(new ParticipationDto(participation, Role.VOLUNTEER));
+        }
     }
 
     public void setId(Integer id) {this.id = id;
@@ -75,11 +82,11 @@ public class VolunteerProfileDto {
         this.averageRating = averageRating;
     }
 
-    public List<Participation> getSelectedParticipations() {
+    public List<ParticipationDto> getSelectedParticipations() {
         return this.selectedParticipations;
     }
 
-    public void setSelectedParticipations(List<Participation> participations) {
+    public void setSelectedParticipations(List<ParticipationDto> participations) {
         this.selectedParticipations = participations;
     }
 }

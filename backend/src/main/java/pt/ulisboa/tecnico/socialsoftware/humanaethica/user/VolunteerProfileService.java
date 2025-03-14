@@ -8,12 +8,15 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserReposi
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.VolunteerProfileRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.VolunteerProfile;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User.Role;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto.VolunteerProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
 
 import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.*;
+import java.util.stream.Collectors;
 
 @Service
 public class VolunteerProfileService {
@@ -37,6 +40,7 @@ public class VolunteerProfileService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public VolunteerProfileDto createVolunteerProfile(Integer userId, VolunteerProfileDto volunteerProfileDto) {
+
         if(userId ==null)throw new HEException(USER_NOT_FOUND);
         Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
 
@@ -44,8 +48,15 @@ public class VolunteerProfileService {
             throw new HEException(PROFILE_ALREADY_EXISTS, userId);
 
         if (volunteerProfileDto.getSelectedParticipations() != null) {
-            for (Participation participation : volunteerProfileDto.getSelectedParticipations()) {
-                if (!participationRepository.getParticipationsForVolunteerId(userId).contains(participation)) {
+            for (ParticipationDto participationDto : volunteerProfileDto.getSelectedParticipations()) {
+                boolean match = false;
+                for (Participation participation : participationRepository.getParticipationsForVolunteerId(userId)) {
+                    if (participationDto.getId().equals(participation.getId())) {
+                        match = true;
+                        break;
+                    }
+                }
+                if (match == false) {
                     throw new HEException(INVALID_OR_UNEXISTING_PARTICIPATIONS);
                 }
             }
@@ -57,6 +68,4 @@ public class VolunteerProfileService {
 
         return new VolunteerProfileDto(volunteerProfile);
     }
-
-
 }

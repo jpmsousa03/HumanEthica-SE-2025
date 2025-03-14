@@ -8,7 +8,13 @@ import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMes
 import jakarta.persistence.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto.VolunteerProfileDto;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.Activity;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository;
+
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "volunteer_profile")
@@ -46,6 +52,7 @@ public class VolunteerProfile {
         setSelectedParticipations(volunteerProfileDto.getSelectedParticipations());
 
         shortBioLongerThanTenCharacters();
+        verifyInvariants();
         setProfile();
     }
 
@@ -77,32 +84,40 @@ public class VolunteerProfile {
         return this.shortBio;
     }
 
-    public void setSelectedParticipations(List<Participation> selectedParticipations) {
-        if (selectedParticipations != null) {
-            for (Participation participation : selectedParticipations)
-                this.selectedParticipations.add(participation);
+    private void setSelectedParticipations(List<ParticipationDto> participationDtos) {
+        if(participationDtos == null)
+            return;
+
+        for(ParticipationDto participationDto : participationDtos) {
+            if (!participationDto.getVolunteerId().equals(this.volunteer.getId()))
+                throw new HEException(PARTICIPATIONS_NOT_FROM_VOLUNTEER, this.volunteer.getId());
+            for(Participation participation : this.volunteer.getParticipations()) {
+                if(participation.getId().equals(participationDto.getId())) {
+                    this.selectedParticipations.add(participation);
+                }
+            }
         }
-        participations_invariants();
     }
+
 
     public void addSelectedParticipation(Participation participation) {
         this.selectedParticipations.add(participation);
-        participations_invariants();
+        verifyInvariants();
     }
 
     public List<Participation> getSelectedParticipations() {
         return this.selectedParticipations;
     }
 
-    public int getEnrollments() {
+    public int getNumTotalEnrollments() {
         return this.numTotalEnrollments;
     }
 
-    public int getParticipations() {
+    public int getNumTotalParticipations() {
         return this.numTotalParticipations;
     }
 
-    public int getAssessments() {
+    public int getNumTotalAssessments() {
         return this.numTotalAssessments;
     }
 
@@ -113,7 +128,7 @@ public class VolunteerProfile {
     /* Update values after changes in Enrollments, Participations and Assessments by the Volunteer */
 
     public void updateEnrollments() {
-        if (this.volunteer.getEnrollments() == null) {
+        if (this.volunteer.getEnrollments() == null || this.volunteer.getEnrollments().isEmpty()) {
             this.numTotalEnrollments = 0;
             return;
         }
@@ -121,7 +136,7 @@ public class VolunteerProfile {
     }
 
     public void updateParticipations() {
-        if(this.volunteer.getParticipations() == null) {
+        if(this.volunteer.getParticipations() == null || this.volunteer.getParticipations().isEmpty()) {
             this.numTotalParticipations = 0;
             this.averageRating = 0;
             return;
@@ -142,7 +157,7 @@ public class VolunteerProfile {
     }
 
     public void updateAssessments() {
-        if (this.volunteer.getAssessments() == null) {
+        if (this.volunteer.getAssessments() == null || this.volunteer.getAssessments().isEmpty()) {
             this.numTotalAssessments = 0;
             return;
         }
@@ -157,7 +172,7 @@ public class VolunteerProfile {
     }
 
 
-    public void participations_invariants() {
+    public void verifyInvariants() {
         if (this.selectedParticipations == null) {
             enoughSelectedParticipations();
             return;
@@ -185,7 +200,7 @@ public class VolunteerProfile {
             }
         }
 
-        int minParticipations = min(this.getParticipations(), reviewedParticipations);
+        int minParticipations = min(this.getNumTotalParticipations()/2, reviewedParticipations);
 
         if (this.selectedParticipations == null || 
             this.selectedParticipations.size() < minParticipations) {

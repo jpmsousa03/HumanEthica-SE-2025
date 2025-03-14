@@ -26,7 +26,7 @@ class CreateVolunteerProfileServiceTest extends SpockTest {
     def activity
 
     def setup() {
-        given: "volunteer with a profile on the database"
+        given: "A volunteer with a profile in the database"
         volunteer = new Volunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, State.APPROVED)
         userRepository.save(volunteer)
         volunteer_id = volunteer.getId()
@@ -37,97 +37,100 @@ class CreateVolunteerProfileServiceTest extends SpockTest {
         def volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto)
         volunteerProfileRepository.save(volunteerProfile)
 
-        and: "an activity"
+        and: "An activity"
         def institution = institutionService.getDemoInstitution()
-        def activityDto = createActivityDto(ACTIVITY_NAME_1,ACTIVITY_REGION_1,1,ACTIVITY_DESCRIPTION_1,
-                THREE_DAYS_AGO,TWO_DAYS_AGO,ONE_DAY_AGO,null)
-        activity = new Activity(activityDto, institution, new ArrayList<>())
+        def activityDto = createActivityDto(ACTIVITY_NAME_1, ACTIVITY_REGION_1, 1, ACTIVITY_DESCRIPTION_1,
+                THREE_DAYS_AGO, TWO_DAYS_AGO, ONE_DAY_AGO, null)
+        activity = new Activity(activityDto, institution, [])
         activityRepository.save(activity)
-
     }
 
-    def "Create a profile for a volunteer"() {
-        given: "another volunteer"
-        def another_volunteer = new Volunteer(USER_2_NAME, USER_2_USERNAME, USER_2_EMAIL, AuthUser.Type.NORMAL, State.APPROVED)
-        userRepository.save(another_volunteer)
-        def id = another_volunteer.getId()
+    def "Create a profile for a new volunteer"() {
+        given: "A different volunteer"
+        def anotherVolunteer = new Volunteer(USER_2_NAME, USER_2_USERNAME, USER_2_EMAIL, AuthUser.Type.NORMAL, State.APPROVED)
+        userRepository.save(anotherVolunteer)
+        def anotherVolunteerId = anotherVolunteer.getId()
 
-        and: "participation where he participated"
+        and: "A reviewed participation"
         def participationDto = new ParticipationDto()
         participationDto.memberRating = RATING_1
         participationDto.memberReview = MEMBER_REVIEW
-        def participation = createParticipation(activity, another_volunteer, participationDto)
 
-        another_volunteer.setParticipations([participation])
+        def participation = createParticipation(activity, anotherVolunteer, participationDto)
+        participationRepository.save(participation)
+        participationDto.id = participation.getId()
+        anotherVolunteer.setParticipations([participation])
 
-        and: "profile data"
+
+        and: "Profile data"
         def profileDto = new VolunteerProfileDto()
-        profileDto.id = another_volunteer.getId()
+        profileDto.id = anotherVolunteerId
         profileDto.shortBio = SHORT_BIO
-        profileDto.selectedParticipations = [participation]
+        profileDto.selectedParticipations = [participationDto]
 
-        when:
-        volunteerProfileService.createVolunteerProfile(id, profileDto)
-        def result = volunteerProfileRepository.getVolunteerProfileById(id)
+        when: "Create volunteer profile"
+        volunteerProfileService.createVolunteerProfile(anotherVolunteerId, profileDto)
+        def result = volunteerProfileRepository.getVolunteerProfileById(anotherVolunteerId)
 
-        then:
-        result.getId() == id
-        result.getShortBio() == SHORT_BIO
-        result.getSelectedParticipations() == [participation]
-        result.getParticipations() == 1
+        then: "success"
+        result.id == anotherVolunteerId
+        result.shortBio == SHORT_BIO
+        result.selectedParticipations == [participation]
+        result.getNumTotalParticipations() == 1
     }
 
-    def "Create a profile for a volunteer with already a profile"() {
+    def "Cannot create a profile for a volunteer that already has one"() {
         when:
         volunteerProfileService.createVolunteerProfile(volunteer_id, volunteerProfileDto)
 
         then:
         def error = thrown(HEException)
-        error.getErrorMessage() == ErrorMessage.PROFILE_ALREADY_EXISTS
+        error.errorMessage == ErrorMessage.PROFILE_ALREADY_EXISTS
     }
 
     @Unroll
-    def "invalid argument: userId=#userId"() {
-        given: "volunteer not in the database"
-        def volunteerProfileDto = new VolunteerProfileDto()
+    def "Invalid argument: userId=#userId"() {
+        given:
+        def profileDto = new VolunteerProfileDto()
 
         when:
-        volunteerProfileService.createVolunteerProfile(userId, volunteerProfileDto)
+        volunteerProfileService.createVolunteerProfile(userId, profileDto)
 
         then:
         def error = thrown(HEException)
-        error.getErrorMessage() == ErrorMessage.USER_NOT_FOUND
+        error.errorMessage == ErrorMessage.USER_NOT_FOUND
 
         where:
         userId << [null, VOLUNTEER_ID]
     }
 
-    @TestConfiguration
-    static class LocalBeanConfiguration extends BeanConfiguration {}
+    def "Cannot create a profile with selected participations that are not in the database"() {
+        given: "volunteer"
+        def anotherVolunteer = new Volunteer(USER_2_NAME, USER_2_USERNAME, USER_2_EMAIL, AuthUser.Type.NORMAL, State.APPROVED)
+        userRepository.save(anotherVolunteer)
+        def anotherVolunteerId = anotherVolunteer.getId()
 
-    def "create a profile with selected participations that are not in the database"() {
-        given: "another volunteer"
-        def another_volunteer = new Volunteer(USER_2_NAME, USER_2_USERNAME, USER_2_EMAIL, AuthUser.Type.NORMAL, State.APPROVED)
-        userRepository.save(another_volunteer)
-        def id = another_volunteer.getId()
-
-        and: "participation not in database (not associated with the volunteer)"
+        and: "Participation from other volunteer"
         def participationDto = new ParticipationDto()
         participationDto.memberRating = RATING_1
         participationDto.memberReview = MEMBER_REVIEW
+
         def participation = createParticipation(activity, volunteer, participationDto)
 
-        and: "profile data"
+        and: "Profile data"
         def profileDto = new VolunteerProfileDto()
-        profileDto.id = id
+        profileDto.id = anotherVolunteerId
         profileDto.shortBio = SHORT_BIO
-        profileDto.selectedParticipations = [participation]
+        profileDto.selectedParticipations = [participationDto]
 
         when:
-        volunteerProfileService.createVolunteerProfile(id, profileDto)
+        volunteerProfileService.createVolunteerProfile(anotherVolunteerId, profileDto)
 
         then:
         def error = thrown(HEException)
-        error.getErrorMessage() == ErrorMessage.INVALID_OR_UNEXISTING_PARTICIPATIONS
+        error.errorMessage == ErrorMessage.INVALID_OR_UNEXISTING_PARTICIPATIONS
     }
+
+    @TestConfiguration
+    static class LocalBeanConfiguration extends BeanConfiguration {}
 }

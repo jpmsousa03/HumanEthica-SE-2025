@@ -23,7 +23,7 @@ class GetVolunteerProfileServiceTest extends SpockTest {
 
     def volunteer_id
     def volunteer
-    def participation
+    def participationDto
 
     def setup() {
         given: "volunteer profile in the database"
@@ -37,16 +37,18 @@ class GetVolunteerProfileServiceTest extends SpockTest {
         def activity = new Activity(activityDto, institution, new ArrayList<>())
         activityRepository.save(activity)
 
-        def participationDto = new ParticipationDto()
+        participationDto = new ParticipationDto()
         participationDto.memberRating = RATING_1
         participationDto.memberReview = MEMBER_REVIEW
-        participation = createParticipation(activity, volunteer, participationDto)
+        def participation = createParticipation(activity, volunteer, participationDto)
         volunteer.setParticipations([participation])
+        participationRepository.save(participation)
+        participationDto.id = participation.getId()
 
         def volunteerProfileDto = new VolunteerProfileDto()
         volunteerProfileDto.id = volunteer_id
         volunteerProfileDto.shortBio = SHORT_BIO
-        volunteerProfileDto.selectedParticipations = [participation]
+        volunteerProfileDto.selectedParticipations = [participationDto]
 
         def volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto)
 
@@ -60,8 +62,8 @@ class GetVolunteerProfileServiceTest extends SpockTest {
         then:
         result.getId() == volunteer.getId()
         result.getShortBio() == SHORT_BIO
-        result.getSelectedParticipations() == [participation]
-
+        result.getSelectedParticipations().size() == 1
+        result.getSelectedParticipations().get(0).getId() == participationDto.getId()
     }
 
     @Unroll
