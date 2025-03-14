@@ -22,7 +22,7 @@ class CreateUserTest extends SpockTest {
     }
 
     def "create External User: name, username, email, role, state, admin"() {
-        when:
+        when: 
         def result = new Volunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.SUBMITTED)
 
         then:
