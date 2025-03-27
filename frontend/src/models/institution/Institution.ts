@@ -1,5 +1,6 @@
 import { ISOtoString } from '@/services/ConvertDateService';
 import Activity from '@/models/activity/Activity';
+import ActivitySuggestion from '../activity/ActivitySuggestion';
 import Theme from '@/models/theme/Theme';
 
 export default class Institution {
@@ -10,6 +11,7 @@ export default class Institution {
   nif!: string;
   creationDate!: string;
   activities!: Activity[];
+  activitySuggestions!: ActivitySuggestion[];
   themes: Theme[] = [];
 
   constructor(jsonObj?: Institution) {

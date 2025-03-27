@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "cli-cursor": "^5.0.0",
+    "tslib": "^2.8.1",
+    "vue-property-decorator": "^9.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.14"
+  }
+}

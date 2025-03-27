@@ -7,7 +7,10 @@
       disable-pagination
       :hide-default-footer="true"
       :mobile-breakpoint="0"
-    >
+    > 
+      <template v-slot:item.institution="{ item }">
+        {{ (institution) }}
+      </template>
       <template v-slot:top>
         <v-card-title>
           <v-text-field
@@ -25,18 +28,31 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+import Institution from '@/models/institution/Institution';
+import ActivitySuggestion from '@/models/activity/ActivitySuggestion';
 
 @Component({
   components: {
   },
 })
 export default class VolunteerActivitySuggestionsView extends Vue {
-  //activitySuggestions: ActivitySuggestion[] = []; // TODO: this is the object that will be used to fill in the table
+  activitySuggestions: ActivitySuggestion[] = []; // TODO: this is the object that will be used to fill in the table
+  institution: Institution = new Institution();
   search: string = '';
+  currentActivitySuggestion: ActivitySuggestion | null = null;
+  editActivityDialog: boolean = false;
+  suspendActivityDialog: boolean = false;
+
   headers: object = [
     {
       text: 'Name',
       value: 'name',
+      align: 'left',
+      width: '10%',
+    },  
+    {
+      text: 'Institution',
+      value: 'institution',
       align: 'left',
       width: '10%',
     },
@@ -98,6 +114,10 @@ export default class VolunteerActivitySuggestionsView extends Vue {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
+
+    institutionName() {
+      return this.institution.name;
+    }
   }
 }
 </script>
