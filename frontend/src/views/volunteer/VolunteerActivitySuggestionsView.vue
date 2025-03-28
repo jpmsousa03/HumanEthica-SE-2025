@@ -20,9 +20,18 @@
             class="mx-2"
           />
           <v-spacer />
+          <v-btn color="primary" dark @click="newActivitySuggestion" data-cy="newActivitySuggestion"
+            >New Activity Suggestion</v-btn
+          >
         </v-card-title>
       </template>
     </v-data-table>
+    <activity-dialog
+      v-if="currentActivitySuggestion && editActivitySuggestionDialog"
+      v-model="editActivitySuggestionDialog"
+      :activity="currentActivitySuggestion"
+      v-on:close-activity-dialog="onCloseActivityDialog"
+    />
   </v-card>
 </template>
 
@@ -30,6 +39,7 @@
 import { Component, Vue } from 'vue-property-decorator';
 import Institution from '@/models/institution/Institution';
 import ActivitySuggestion from '@/models/activity/ActivitySuggestion';
+import ActivitySuggestionDialog from '@/views/volunteer/ActivitySuggestionDialog.vue';
 
 @Component({
   components: {
@@ -40,8 +50,8 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   institution: Institution = new Institution();
   search: string = '';
   currentActivitySuggestion: ActivitySuggestion | null = null;
-  editActivityDialog: boolean = false;
-  suspendActivityDialog: boolean = false;
+  editActivitySuggestionDialog: boolean = false;
+  suspendActivitySuggestionDialog: boolean = false;
 
   headers: object = [
     {
@@ -114,12 +124,22 @@ export default class VolunteerActivitySuggestionsView extends Vue {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
-
+    }
     institutionName() {
       return this.institution.name;
-    }
+  }
+
+  newActivitySuggestion(){
+  this.currentActivitySuggestion = new ActivitySuggestion();
+  this.editActivitySuggestionDialog = true;
+  }
+
+  onCloseActivityDialog() {
+    this.currentActivitySuggestion = null;
+    this.editActivitySuggestionDialog = false;
   }
 }
+
 </script>
 
 <style lang="scss" scoped>
