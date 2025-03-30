@@ -8,9 +8,6 @@
       :hide-default-footer="true"
       :mobile-breakpoint="0"
     > 
-      <template v-slot:item.institution="{ item }">
-        {{ (institution) }}
-      </template>
       <template v-slot:top>
         <v-card-title>
           <v-text-field
@@ -26,28 +23,34 @@
         </v-card-title>
       </template>
     </v-data-table>
-    <activity-dialog
+    <activity-suggetion-dialog
       v-if="currentActivitySuggestion && editActivitySuggestionDialog"
       v-model="editActivitySuggestionDialog"
-      :activity="currentActivitySuggestion"
-      v-on:close-activity-dialog="onCloseActivityDialog"
+      :activity-suggestion="currentActivitySuggestion"
+      :institutions="institutions"
+      v-on:close-activity-suggestion-dialog="onCloseActivitySuggestionDialog"
+      v-on:save-activity-suggestion="onSaveActivitySuggestion"
     />
   </v-card>
 </template>
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+import { show } from 'cli-cursor';
+import RemoteServices from '@/services/RemoteServices';
 import Institution from '@/models/institution/Institution';
 import ActivitySuggestion from '@/models/activity/ActivitySuggestion';
 import ActivitySuggestionDialog from '@/views/volunteer/ActivitySuggestionDialog.vue';
 
 @Component({
   components: {
+    "activity-suggetion-dialog": ActivitySuggestionDialog,
   },
+  methods: { show },
 })
 export default class VolunteerActivitySuggestionsView extends Vue {
   activitySuggestions: ActivitySuggestion[] = []; // TODO: this is the object that will be used to fill in the table
-  institution: Institution = new Institution();
+  institutions: Institution[] = [];
   search: string = '';
   currentActivitySuggestion: ActivitySuggestion | null = null;
   editActivitySuggestionDialog: boolean = false;
@@ -119,27 +122,32 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   async created() {
     await this.$store.dispatch('loading');
     try {
-      // TODO
+      let userId = this.$store.getters.getUser.id;
+      this.activitySuggestions = await RemoteServices.getActivitySuggestionsbyVolunteer(userId);
+      this.institutions = await RemoteServices.getInstitutions();
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
     }
-    institutionName() {
-      return this.institution.name;
-  }
 
   newActivitySuggestion(){
   this.currentActivitySuggestion = new ActivitySuggestion();
   this.editActivitySuggestionDialog = true;
   }
 
-  onCloseActivityDialog() {
+  onCloseActivitySuggestionDialog() {
     this.currentActivitySuggestion = null;
     this.editActivitySuggestionDialog = false;
   }
-}
 
+  onSaveActivitySuggestion(activitySuggestion: ActivitySuggestion) {
+    this.activitySuggestions.push(activitySuggestion);
+    this.currentActivitySuggestion = null;
+    this.editActivitySuggestionDialog = false;
+  }
+
+}
 </script>
 
 <style lang="scss" scoped>

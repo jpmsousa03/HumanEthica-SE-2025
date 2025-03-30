@@ -6,6 +6,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.Activity;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activitysuggestion.repository.ActivitySuggestionRepository;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activitysuggestion.domain.ActivitySuggestion;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.AssessmentRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
@@ -19,6 +21,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.ReportRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
+
 
 
 import java.io.Serializable;
@@ -37,6 +40,9 @@ public class HEPermissionEvaluator implements PermissionEvaluator {
     private ReportRepository reportRepository;
     @Autowired
     private InstitutionRepository institutionRepository;
+    @Autowired
+    private ActivitySuggestionRepository activitySuggestionRepository;
+
 
 
     @Override
@@ -75,6 +81,14 @@ public class HEPermissionEvaluator implements PermissionEvaluator {
                     Participation participation1 = participationRepository.findById(id).orElse(null);
                     if (participation1 == null) return false;
                     return participation1.getVolunteer().getId().equals(((Volunteer)authUser.getUser()).getId());
+                case "VOLUNTEER.VOLUNTEER":
+                    Volunteer volunteer = (Volunteer) authUser.getUser();
+                    if (volunteer == null) return false;
+                    return volunteer.getId().equals(id);
+                case "ACTIVITY_SUGGESTION.MEMBER":
+                    ActivitySuggestion activitySuggestion = activitySuggestionRepository.findById(id).orElse(null);
+                    if (activitySuggestion == null) return false;
+                    return activitySuggestion.getInstitution().getId().equals(((Member)authUser.getUser()).getInstitution().getId());
                 default:
                     return false;
             }

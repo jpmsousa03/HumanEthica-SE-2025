@@ -22,6 +22,18 @@
                   data-cy="nameInput"
                 ></v-text-field>
               </v-col>
+              <v-col cols="12" sm="6">
+              <v-select
+                label="*Institution"
+                v-model="editActivitySuggestion.institution"
+                :items="institutions"
+                return-object
+                item-text="name"
+                item-value="id"
+                :rules="[(v) => !!v || 'Institution is required']"
+                required
+              />
+            </v-col>
               <v-col cols="12">
                 <v-text-field
                   label="*Region"
@@ -47,7 +59,16 @@
               <v-col cols="12">
                 <v-text-field
                   label="*Description"
-                  :rules="[(v) => !!v || 'Description is required']"
+                  :rules="[
+                  (v) => {
+                    if (!v) {
+                      return 'Description is required';
+                    } else if (v.length < 10) {
+                      return 'Description must be 10 or more characters';
+                    } 
+                    return true;
+                  },
+                ]"
                   required
                   v-model="editActivitySuggestion.description"
                   data-cy="descriptionInput"
@@ -92,7 +113,8 @@
           <v-btn
             color="blue-darken-1"
             variant="text"
-            @click="updateActivitySuggestion"
+            @click="createActivitySuggestion"
+            v-show="canSave"
             data-cy="saveActivitySuggestion"
           >
             Save
@@ -108,14 +130,16 @@
   import VueCtkDateTimePicker from 'vue-ctk-date-time-picker';
   import 'vue-ctk-date-time-picker/dist/vue-ctk-date-time-picker.css';
   import { ISOtoString } from '@/services/ConvertDateService';
+  import Institution from '@/models/institution/Institution';
   
   Vue.component('VueCtkDateTimePicker', VueCtkDateTimePicker);
   @Component({
     methods: { ISOtoString },
   })
-  export default class ActivityDialog extends Vue {
+  export default class ActivitySuggestionDialog extends Vue {
     @Model('dialog', Boolean) dialog!: boolean;
     @Prop({ type: ActivitySuggestion, required: true }) readonly activitySuggestion!: ActivitySuggestion;
+    @Prop({ type: Array, required: true }) readonly institutions!: Institution[];
   
     editActivitySuggestion: ActivitySuggestion = new ActivitySuggestion();
   
@@ -136,6 +160,7 @@
         this.cypressCondition ||
         (!!this.editActivitySuggestion.name &&
           !!this.editActivitySuggestion.region &&
+          !!this.editActivitySuggestion.institution &&
           !!this.editActivitySuggestion.participantsNumberLimit &&
           !!this.editActivitySuggestion.description &&
           !!this.editActivitySuggestion.startingDate &&
@@ -144,17 +169,14 @@
       );
     }
   
-    async updateActivitySuggestion() {
+    async createActivitySuggestion() {
       if ((this.$refs.form as Vue & { validate: () => boolean }).validate()) {
         try {
-          const result =
-            this.editActivitySuggestion.id !== null
-              ? await RemoteServices.updateActivityAsMember(
-                  this.editActivitySuggestion.id,
-                  this.editActivitySuggestion,
-                )
-              : await RemoteServices.registerActivity(this.editActivitySuggestion);
-          this.$emit('save-activity', result);
+          if (!this.editActivitySuggestion.institution.id) {
+            throw new Error('Institution ID is required');
+          }
+          const result = await RemoteServices.registerActivitySuggestion(this.editActivitySuggestion, this.editActivitySuggestion.institution.id);
+          this.$emit('save-activity-suggestion', result);
         } catch (error) {
           await this.$store.dispatch('error', error);
         }
