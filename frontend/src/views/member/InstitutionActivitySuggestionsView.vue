@@ -33,7 +33,7 @@
           v-on="on"
           @click="updateActivitySuggestionStatus(item, 'REJECTED')"
           color="red"
-          data-cy="RejectActivitySuggestionButton"
+          data-cy="rejectActivitySuggestionButton"
         >
           cancel
         </v-icon>
