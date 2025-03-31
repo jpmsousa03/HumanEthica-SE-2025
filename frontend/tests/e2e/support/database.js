@@ -14,7 +14,7 @@ const ENROLLMENT_COLUMNS = "enrollment (id, enrollment_date_time, motivation, ac
 const PARTICIPATION_COLUMNS = "participation (id, acceptance_date, member_rating, activity_id, volunteer_id)"
 const ASSESSMENT_COLUMNS = "assessment (id, review, review_date, institution_id, volunteer_id)";
 const REPORT_COLUMNS = "report (id, justification, activity_id, volunteer_id)";
-
+const ACTIVITY_SUGGESTION_COLUMNS = "activity_suggestion (id, application_deadline, creation_date, description, ending_date, name, participants_number_limit, region, starting_date, state, institution_id, volunteer_id)";
 
 const now = new Date();
 const tomorrow = new Date(now);
@@ -45,6 +45,10 @@ Cypress.Commands.add('deleteAllButArs', () => {
   })
   cy.task('queryDatabase', {
     query: "DELETE FROM ACTIVITY",
+    credentials: credentials,
+  })
+  cy.task('queryDatabase', {
+    query: "DELETE FROM ACTIVITY_SUGGESTION",
     credentials: credentials,
   })
   cy.task('queryDatabase', {
@@ -291,6 +295,21 @@ function generateActivityTuple(id, name, description, deadline, start, end, part
     institutionId + ")";
 }
 
+function generateActivitySuggestionTuple(id, name, description, deadline, start, end, participants, institutionId, volunteerId) {
+  return "VALUES ('"
+    + id + "', '"
+    + deadline +
+    "', '2025-08-06 17:58:21.402146', '" +
+    description + "', '"
+    + end + "', '"
+    + name + "', '" +
+    participants +
+    "', 'Lisbon', '"
+    + start + "', 'IN_REVIEW', " +
+    institutionId + ", " +
+    volunteerId + ")";
+}
+
 function generateEnrollmentTuple(id, activityId, volunteerId) {
   return "VALUES ("
     + id + ", '2022-08-06 17:58:21.402146', 'sql-inserted-motivation', "
@@ -308,3 +327,22 @@ function generateParticipationTuple(id, activityId, volunteerId) {
 function generateAssessmentTuple(id, review, institutionId, volunteerId) {
   return "VALUES (" + id + ", '" + review + "', '2024-02-07 18:51:37.595713', '" + institutionId + "', " + volunteerId + ")";
 }
+
+Cypress.Commands.add('createActivitySuggestions', (suggestions) => {
+  suggestions.forEach((suggestion, index) => {
+    cy.task('queryDatabase', {
+      query: "INSERT INTO " + ACTIVITY_SUGGESTION_COLUMNS + generateActivitySuggestionTuple(
+        index + 1, // Auto-increment ID
+        suggestion.name,
+        suggestion.description,
+        suggestion.applicationDeadline,
+        suggestion.startingDate,
+        suggestion.endingDate,
+        suggestion.participantsNumberLimit,
+        suggestion.institutionId,
+        suggestion.volunteerId || 'NULL'
+      ),
+      credentials: credentials,
+    });
+  });
+});

@@ -1,5 +1,4 @@
 import { ISOtoString } from '@/services/ConvertDateService';
-import Theme from '@/models/theme/Theme';
 import Institution from '@/models/institution/Institution';
 
 export default class ActivitySuggestion {
@@ -15,6 +14,7 @@ export default class ActivitySuggestion {
   startingDate!: string;
   formattedStartingDate!: string;
   endingDate!: string;
+  institutionId!: number;	
   formattedEndingDate!: string;
   applicationDeadline!: string;
   formattedApplicationDeadline!: string;
@@ -26,8 +26,7 @@ export default class ActivitySuggestion {
       this.name = jsonObj.name;
       this.region = jsonObj.region;
       this.participantsNumberLimit = jsonObj.participantsNumberLimit;
-      this.numberOfEnrollments = jsonObj.numberOfEnrollments;
-      this.institution = jsonObj.institution;
+      this.institutionId = jsonObj.institutionId;
       this.state = jsonObj.state;
       this.creationDate = ISOtoString(jsonObj.creationDate);
       this.description = jsonObj.description;

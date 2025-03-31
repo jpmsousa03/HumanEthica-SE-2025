@@ -32,6 +32,7 @@
                 item-value="id"
                 :rules="[(v) => !!v || 'Institution is required']"
                 required
+                data-cy="institutionSelect"
               />
             </v-col>
               <v-col cols="12">
@@ -125,7 +126,7 @@
   </template>
   <script lang="ts">
   import { Vue, Component, Prop, Model } from 'vue-property-decorator';
-  import ActivitySuggestion from '@/models/activity/Activity';
+  import ActivitySuggestion from '@/models/activity/ActivitySuggestion';
   import RemoteServices from '@/services/RemoteServices';
   import VueCtkDateTimePicker from 'vue-ctk-date-time-picker';
   import 'vue-ctk-date-time-picker/dist/vue-ctk-date-time-picker.css';

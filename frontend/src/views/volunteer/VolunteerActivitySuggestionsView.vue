@@ -7,6 +7,7 @@
       disable-pagination
       :hide-default-footer="true"
       :mobile-breakpoint="0"
+      data-cy="volunteerActivitySuggestionsTable"
     > 
       <template v-slot:top>
         <v-card-title>
@@ -56,6 +57,7 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   editActivitySuggestionDialog: boolean = false;
   suspendActivitySuggestionDialog: boolean = false;
 
+
   headers: object = [
     {
       text: 'Name',
@@ -65,7 +67,7 @@ export default class VolunteerActivitySuggestionsView extends Vue {
     },  
     {
       text: 'Institution',
-      value: 'institution',
+      value: 'institution.name',
       align: 'left',
       width: '10%',
     },
@@ -125,11 +127,19 @@ export default class VolunteerActivitySuggestionsView extends Vue {
       let userId = this.$store.getters.getUser.id;
       this.activitySuggestions = await RemoteServices.getActivitySuggestionsbyVolunteer(userId);
       this.institutions = await RemoteServices.getInstitutions();
+      this.activitySuggestions.forEach(suggestion => {
+        const foundInstitution = this.institutions.find(i => i.id === suggestion.institutionId);
+        if (foundInstitution !== undefined) {
+          suggestion.institution = foundInstitution;
+        } 
+      });
+      console.log('Activity Suggestions:', this.activitySuggestions);
+      console.log('Institutions:', this.institutions);
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
-    }
+  }
 
   newActivitySuggestion(){
   this.currentActivitySuggestion = new ActivitySuggestion();
@@ -142,6 +152,12 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   }
 
   onSaveActivitySuggestion(activitySuggestion: ActivitySuggestion) {
+    if (activitySuggestion.institutionId) {
+      const institution = this.institutions.find(i => i.id === activitySuggestion.institutionId);
+      if (institution) {
+        activitySuggestion.institution = institution;
+      }
+    }
     this.activitySuggestions.push(activitySuggestion);
     this.currentActivitySuggestion = null;
     this.editActivitySuggestionDialog = false;

@@ -8,6 +8,7 @@
       :hide-default-footer="true"
       :mobile-breakpoint="0"
       :key="activitySuggestions.length"
+      data-cy="memberActivitySuggestionsTable"
     >
     <template v-slot:item.action="{ item }">
     <v-tooltip bottom>
