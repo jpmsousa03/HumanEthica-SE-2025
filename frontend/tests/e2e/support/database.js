@@ -295,9 +295,8 @@ function generateActivityTuple(id, name, description, deadline, start, end, part
     institutionId + ")";
 }
 
-function generateActivitySuggestionTuple(id, name, description, deadline, start, end, participants, institutionId, volunteerId) {
-  return "VALUES ('"
-    + id + "', '"
+function generateActivitySuggestionTuple(name, description, deadline, start, end, participants, institutionId, volunteerId) {
+  return "VALUES (DEFAULT, '"
     + deadline +
     "', '2025-08-06 17:58:21.402146', '" +
     description + "', '"
@@ -332,7 +331,6 @@ Cypress.Commands.add('createActivitySuggestions', (suggestions) => {
   suggestions.forEach((suggestion, index) => {
     cy.task('queryDatabase', {
       query: "INSERT INTO " + ACTIVITY_SUGGESTION_COLUMNS + generateActivitySuggestionTuple(
-        index + 1, // Auto-increment ID
         suggestion.name,
         suggestion.description,
         suggestion.applicationDeadline,
