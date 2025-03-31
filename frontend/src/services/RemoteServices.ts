@@ -8,6 +8,7 @@ import Institution from '@/models/institution/Institution';
 import Activity from '@/models/activity/Activity';
 import RegisterInstitution from '@/models/institution/RegisterInstitution';
 import RegisterVolunteer from '@/models/volunteer/RegisterVolunteer';
+import VolunteerProfile from '@/models/volunteer/VolunteerProfile';
 import RegisterMember from '@/models/member/RegisterMember';
 import AuthPasswordDto from '@/models/user/AuthPasswordDto';
 import Theme from '@/models/theme/Theme';
@@ -286,6 +287,36 @@ export default class RemoteServices {
       .catch(async (error) => {
         throw Error(await this.errorMessage(error));
       });
+  }
+
+  // Volunteer Profile Controller
+
+  static async getVolunteerProfile(
+    userId: number,
+  ): Promise<VolunteerProfile | null> {
+    try {
+      const response = await httpClient.get(`/profile/volunteer/${userId}`);
+      if (response.data) {
+        return new VolunteerProfile(response.data);
+      }
+      return null; // Return null if profile does not exist
+    } catch (error) {
+      throw Error(await this.errorMessage(error));
+    }
+  }
+
+  static async createVolunteerProfile(
+    volunteerProfile: VolunteerProfile,
+  ): Promise<VolunteerProfile> {
+    try {
+      const response = await httpClient.post(
+        '/profile/volunteer',
+        volunteerProfile,
+      );
+      return new VolunteerProfile(response.data);
+    } catch (error) {
+      throw Error(await this.errorMessage(error));
+    }
   }
 
   // Institution Controller
