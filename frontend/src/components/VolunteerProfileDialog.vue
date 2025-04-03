@@ -14,6 +14,7 @@
             placeholder="Enter your short bio"
             required
             :rules="[(v) => !!v || 'Short Bio is required.']"
+            data-cy="createShortBioField"
           />
 
           <!-- Participations Table -->
@@ -29,6 +30,7 @@
               :hide-default-footer="true"
               :mobile-breakpoint="0"
               @toggle-select-all="toggleSelectAll"
+              data-cy="participations-table"
             >
               <template v-slot:item.activityName="{ item }">
                 {{ activityName(item) }}
@@ -66,6 +68,7 @@
           variant="text"
           @click="onSubmit"
           :disabled="!canSubmit"
+          data-cy="createVolunteerSubmitButton"
         >
           Create Volunteer Profile
         </v-btn>

@@ -6,7 +6,10 @@
       <h2 class="mb-2">
         No volunteer profile found. Click the button to create one!
       </h2>
-      <v-btn @click="openDialog" color="primary"
+      <v-btn
+        @click="openDialog"
+        color="primary"
+        data-cy="createVolunteerDialogButton"
         >Create Volunteer Profile</v-btn
       >
 
@@ -37,7 +40,9 @@
         </div>
         <div class="items">
           <div ref="volunteerId" class="icon-wrapper">
-            <span>{{ profile.numTotalParticipations }}</span>
+            <span data-cy="num-total-participations">{{
+              profile.numTotalParticipations
+            }}</span>
           </div>
           <div class="project-name">
             <p>Total Participations</p>
@@ -75,6 +80,7 @@
               disable-pagination
               :hide-default-footer="true"
               :mobile-breakpoint="0"
+              data-cy="volunteerSelectedParticipationsTable"
             >
               <template v-slot:item.activityName="{ item }">
                 {{ activityName(item) }}
