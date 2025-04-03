@@ -10,4 +10,10 @@ describe('Volunteer', () => {
   it('close', () => {
 
   });
+
+  // Verify at least one participation appears
+  cy.get('[data-cy="volunteerSelectedParticipationsTable"] tbody tr').should(
+      'have.length.greaterThan',
+      0,
+  );
 });
