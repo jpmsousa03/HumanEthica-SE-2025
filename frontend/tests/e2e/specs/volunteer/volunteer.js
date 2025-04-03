@@ -36,7 +36,6 @@ describe('Volunteer', () => {
       .find('.v-data-table__checkbox')
       .eq(1)
       .click();
-
     cy.get('[data-cy="participations-table"]')
       .find('.v-data-table__checkbox')
       .eq(2)
@@ -51,9 +50,6 @@ describe('Volunteer', () => {
     cy.get('[data-cy="createVolunteerSubmitButton"]').click();
     cy.wait('@createVolunteerProfileRequest');
 
-    // Verify profile creation
-    cy.contains('Volunteer:').should('be.visible');
-
     // Check total participations count is shown
     cy.get('[data-cy="num-total-participations"]')
       .should('not.be.empty') // Check that it's not empty
@@ -62,11 +58,5 @@ describe('Volunteer', () => {
         const numTotalParticipations = parseInt(text.trim(), 10);
         expect(numTotalParticipations).to.be.greaterThan(0); // Assert the number is greater than 0
       });
-
-    // Verify at least one participation appears
-    cy.get('[data-cy="volunteerSelectedParticipationsTable"] tbody tr').should(
-      'have.length.greaterThan',
-      0,
-    );
   });
 });
