@@ -10,8 +10,10 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.profile.dto.VolunteerProfi
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.profile.repository.VolunteerProfileRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository;
+import java.util.List;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.*;
 
@@ -44,5 +46,15 @@ public class VolunteerProfileService {
         volunteerProfileRepository.save(volunteerProfile);
 
         return new VolunteerProfileDto(volunteerProfile);
+    }
+
+    // Get all volunteer profiles
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public List<VolunteerProfileDto> getAllVolunteerProfiles() {
+        List<VolunteerProfile> volunteerProfiles = volunteerProfileRepository.findAll();
+
+        return volunteerProfiles.stream()
+                .map(VolunteerProfileDto::new)
+                .collect(Collectors.toList());
     }
 }

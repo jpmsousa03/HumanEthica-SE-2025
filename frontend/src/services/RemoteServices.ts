@@ -291,6 +291,19 @@ export default class RemoteServices {
 
   // Volunteer Profile Controller
 
+  static async getVolunteerProfiles(): Promise<VolunteerProfile[]> {
+    return httpClient
+      .get('/profile/volunteers')
+      .then((response) => {
+        return response.data.map((profile: any) => {
+          return new VolunteerProfile(profile);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
   static async getVolunteerProfile(
     userId: number,
   ): Promise<VolunteerProfile | null> {

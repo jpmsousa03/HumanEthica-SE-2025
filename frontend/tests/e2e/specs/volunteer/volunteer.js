@@ -58,5 +58,11 @@ describe('Volunteer', () => {
         const numTotalParticipations = parseInt(text.trim(), 10);
         expect(numTotalParticipations).to.be.greaterThan(0); // Assert the number is greater than 0
       });
+
+    // Verify at least one participation appears
+    cy.get('[data-cy="volunteerSelectedParticipationsTable"] tbody tr').should(
+      'have.length.greaterThan',
+      0,
+    );
   });
 });

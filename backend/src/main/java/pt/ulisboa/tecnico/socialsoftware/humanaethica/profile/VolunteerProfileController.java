@@ -10,6 +10,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.profile.dto.VolunteerProfi
 
 import java.security.Principal;
 import java.util.Optional;
+import  java.util.List;
 
 @RestController()
 public class VolunteerProfileController {
@@ -26,5 +27,10 @@ public class VolunteerProfileController {
     public VolunteerProfileDto createVolunteerProfile(Principal principal, @Valid @RequestBody VolunteerProfileDto volunteerProfileDto) {
         int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();
         return volunteerProfileService.createVolunteerProfile(userId, volunteerProfileDto);
+    }
+
+    @GetMapping("/profile/volunteers")
+    public List<VolunteerProfileDto> getAllVolunteerProfiles() {
+        return volunteerProfileService.getAllVolunteerProfiles();
     }
 }
