@@ -1,21 +1,72 @@
 <template>
   <div class="container">
-    <!-- TODO: Add creation button here (only if there is no profile) -->
-    <div>
-      <h1>Volunteer: SHOW VOLUNTEER NAME HERE</h1>
+    <!-- Button for profile creation -->
+    <div v-if="!profile && isVolunteer">
+      <h1 class="mb-6">Volunteer Profile</h1>
+      <h2 class="mb-2">
+        No volunteer profile found. Click the button to create one!
+      </h2>
+      <v-btn
+        @click="openDialog"
+        color="primary"
+        data-cy="createVolunteerDialogButton"
+        >Create Volunteer Profile</v-btn
+      >
+
+      <!-- Use v-model to bind dialog visibility and pass handleSubmit as a prop -->
+      <VolunteerProfileDialog
+        v-if="dialogVisible"
+        v-model="dialogVisible"
+        :participations="participations"
+        :activities="activities"
+        v-on:on-submit="handleSubmit"
+        v-on:close-dialog="closeDialog"
+      />
+    </div>
+
+    <div v-if="profile">
+      <h1>Volunteer: {{ profile.volunteer?.name }}.</h1>
       <div class="text-description">
-        <p><strong>Short Bio: </strong> SHOW SHORT BIO HERE</p>
+        <p><strong>Short Bio:</strong> {{ profile.shortBio }}</p>
       </div>
       <div class="stats-container">
         <div class="items">
           <div ref="volunteerId" class="icon-wrapper">
-            <span>42</span>
+            <span>{{ profile.numTotalEnrollments }}</span>
           </div>
           <div class="project-name">
             <p>Total Enrollments</p>
           </div>
         </div>
-        <!-- TODO: Change 42 above and add other fields here -->
+        <div class="items">
+          <div ref="volunteerId" class="icon-wrapper">
+            <span data-cy="num-total-participations">{{
+              profile.numTotalParticipations
+            }}</span>
+          </div>
+          <div class="project-name">
+            <p>Total Participations</p>
+          </div>
+        </div>
+        <div class="items">
+          <div ref="volunteerId" class="icon-wrapper">
+            <span>{{ profile.numTotalAssessments }}</span>
+          </div>
+          <div class="project-name">
+            <p>Total Assessments</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-container">
+        <div class="items">
+          <div ref="volunteerId" class="icon-wrapper">
+            <span>{{ profile.averageRating.toFixed(2) }}</span>
+          </div>
+          <div class="project-name">
+            <p>Average Rating</p>
+          </div>
+        </div>
       </div>
 
       <div>
@@ -23,11 +74,13 @@
         <div>
           <v-card class="table">
             <v-data-table
+              :items="profile.selectedParticipations"
               :headers="headers"
               :search="search"
               disable-pagination
               :hide-default-footer="true"
               :mobile-breakpoint="0"
+              data-cy="volunteerSelectedParticipationsTable"
             >
               <template v-slot:item.activityName="{ item }">
                 {{ activityName(item) }}
@@ -59,18 +112,23 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import RemoteServices from "@/services/RemoteServices";
-import Participation from "@/models/participation/Participation";
-import Activity from "@/models/activity/Activity";
+import RemoteServices from '@/services/RemoteServices';
+import Participation from '@/models/participation/Participation';
+import VolunteerProfile from '@/models/volunteer/VolunteerProfile';
+import VolunteerProfileDialog from '@/components/VolunteerProfileDialog.vue';
+import Activity from '@/models/activity/Activity';
 
 @Component({
   components: {
-  }
+    VolunteerProfileDialog,
+  },
 })
 export default class VolunteerProfileView extends Vue {
   userId: number = 0;
-
+  profile: VolunteerProfile | null = null;
+  participations: Participation[] = [];
   activities: Activity[] = [];
+  dialogVisible: boolean = false;
 
   search: string = '';
   headers: object = [
@@ -97,7 +155,7 @@ export default class VolunteerProfileView extends Vue {
       value: 'memberReview',
       align: 'left',
       width: '40%',
-    }
+    },
   ];
 
   async created() {
@@ -105,29 +163,54 @@ export default class VolunteerProfileView extends Vue {
 
     try {
       this.userId = Number(this.$route.params.id);
+      this.participations = await RemoteServices.getVolunteerParticipations();
       this.activities = await RemoteServices.getActivities();
 
-      // TODO
+      // Check if profile exists
+      const profile = await RemoteServices.getVolunteerProfile(this.userId);
+      if (profile) this.profile = profile;
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
   }
 
+  openDialog() {
+    this.dialogVisible = true;
+  }
+
+  closeDialog() {
+    this.dialogVisible = false;
+  }
+
+  async handleSubmit(profile: VolunteerProfile) {
+    try {
+      await this.$store.dispatch('loading');
+
+      this.profile = await RemoteServices.createVolunteerProfile(profile);
+      this.closeDialog();
+    } catch (error) {
+      await this.$store.dispatch('error', error);
+    } finally {
+      await this.$store.dispatch('clearLoading');
+    }
+  }
+
   activityName(participation: Participation) {
-    return this.activities.find(activity => activity.id == participation.activityId)?.name;
+    return this.activities.find(
+      (activity) => activity.id == participation.activityId,
+    )?.name;
   }
 
   institutionName(participation: Participation) {
-    let activity = this.activities.find(activity => activity.id == participation.activityId);
+    let activity = this.activities.find(
+      (activity) => activity.id == participation.activityId,
+    );
     return activity?.institution.name;
   }
 
   getMemberRating(participation: Participation): string {
-    if (
-      !participation ||
-      participation.memberRating == null
-    ) {
+    if (!participation || participation.memberRating == null) {
       return '';
     }
     return this.convertToStars(participation.memberRating);
@@ -137,6 +220,10 @@ export default class VolunteerProfileView extends Vue {
     const fullStars = '★'.repeat(Math.floor(rating));
     const emptyStars = '☆'.repeat(Math.floor(5 - rating));
     return `${fullStars}${emptyStars} ${rating}/5`;
+  }
+
+  get isVolunteer() {
+    return this.$store.getters.isVolunteer;
   }
 }
 </script>
