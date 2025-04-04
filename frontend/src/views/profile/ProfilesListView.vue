@@ -11,6 +11,7 @@
         disable-pagination
         :hide-default-footer="true"
         :mobile-breakpoint="0"
+        data-cy="volunteer-profiles-table"
       >
         <template v-slot:item.volunteer.name="{ item }">
           {{ item.volunteer.name }}
