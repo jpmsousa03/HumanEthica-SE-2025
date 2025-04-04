@@ -6,9 +6,7 @@ describe('Volunteer', () => {
     cy.demoVolunteerLogin();
   });
 
-  afterEach(() => {
-    cy.logout();
-  });
+  afterEach(() => {});
 
   it('creates a new volunteer profile and verifies details', () => {
     cy.get('[data-cy="profiles"]').click();
@@ -64,6 +62,27 @@ describe('Volunteer', () => {
 
     // Verify at least one participation appears
     cy.get('[data-cy="volunteerSelectedParticipationsTable"] tbody tr').should(
+      'have.length.greaterThan',
+      0,
+    );
+
+    cy.logout();
+
+    cy.visit('/');
+
+    cy.get('[data-cy="profiles"]').click();
+
+    // Intercept request to backend
+    cy.intercept('GET', '/profile/volunteers').as('getProfiles');
+
+    // Navigate to "My Profile" page
+    cy.get('[data-cy="view-profiles"]').click();
+
+    // Wait for data to load
+    cy.wait('@getProfiles');
+
+    // Verify at least one participation appears
+    cy.get('[data-cy="volunteer-profiles-table"] tbody tr').should(
       'have.length.greaterThan',
       0,
     );
