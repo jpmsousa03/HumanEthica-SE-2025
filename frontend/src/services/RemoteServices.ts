@@ -16,6 +16,7 @@ import Enrollment from '@/models/enrollment/Enrollment';
 import Participation from '@/models/participation/Participation';
 import Assessment from '@/models/assessment/Assessment';
 import Report from '@/models/report/Report';
+import ActivitySuggestion from '@/models/activity/ActivitySuggestion';
 
 const httpClient = axios.create();
 httpClient.defaults.timeout = 100000;
@@ -512,6 +513,67 @@ export default class RemoteServices {
       .catch(async (error) => {
         throw Error(await this.errorMessage(error));
       });
+  }
+
+  // Activity Suggestion Controller
+
+    static async registerActivitySuggestion(activitySuggestion: ActivitySuggestion, institutionId: number) {
+    return httpClient
+      .post(`/activitySuggestions/institution/${institutionId}`, activitySuggestion)
+      .then((response) => {
+        return new ActivitySuggestion(response.data);
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async getActivitySuggestionsbyInstitution(institutionId: number): Promise<ActivitySuggestion[]> {
+    return httpClient
+      .get('/activitySuggestions/institution/' + institutionId)
+      .then((response) => {
+        return response.data.map((activitySuggestion: any) => {
+          return new ActivitySuggestion(activitySuggestion);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async getActivitySuggestionsbyVolunteer(volunteerId: number): Promise<ActivitySuggestion[]> {
+    return httpClient
+      .get('/activitySuggestions/volunteer/' + volunteerId)
+      .then((response) => {
+        return response.data.map((activitySuggestion: any) => {
+          return new ActivitySuggestion(activitySuggestion);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async updateActivitySuggestionStatus(activitySuggestionId: number, status: string) {
+    if (status === 'APPROVED') {
+      return httpClient
+      .put(`/activitySuggestions/${activitySuggestionId}/approve`,)
+      .then((response) => {
+        return new ActivitySuggestion(response.data);
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+    } else if (status === 'REJECTED') {
+      return httpClient
+        .put(`/activitySuggestions/${activitySuggestionId}/reject`)
+        .then((response) => {
+          return new ActivitySuggestion(response.data);
+        })
+        .catch(async (error) => {
+          throw Error(await this.errorMessage(error));
+        });
+    }
   }
 
   // Enrollment controller

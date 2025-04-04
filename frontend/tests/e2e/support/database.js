@@ -54,6 +54,10 @@ Cypress.Commands.add('deleteAllButArs', () => {
     credentials: credentials,
   });
   cy.task('queryDatabase', {
+    query: "DELETE FROM ACTIVITY_SUGGESTION",
+    credentials: credentials,
+  })
+  cy.task('queryDatabase', {
     query: "DELETE FROM AUTH_USERS WHERE NOT (username = 'ars')",
     credentials: credentials,
   });
@@ -680,6 +684,20 @@ function generateActivityTuple(
     institutionId +
     ')'
   );
+}
+
+function generateActivitySuggestionTuple(name, description, deadline, start, end, participants, institutionId, volunteerId) {
+  return "VALUES (DEFAULT, '"
+    + deadline +
+    "', '2025-08-06 17:58:21.402146', '" +
+    description + "', '"
+    + end + "', '"
+    + name + "', '" +
+    participants +
+    "', 'Lisbon', '"
+    + start + "', 'IN_REVIEW', " +
+    institutionId + ", " +
+    volunteerId + ")";
 }
 
 function generateEnrollmentTuple(id, activityId, volunteerId) {
