@@ -1,5 +1,8 @@
 describe('Volunteer', () => {
   beforeEach(() => {
+    cy.deleteAllButArs();
+    cy.createDemoEntities();
+    cy.createDatabaseInfoForVolunteerProfile();
     cy.demoVolunteerLogin();
   });
 
