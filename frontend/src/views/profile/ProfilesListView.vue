@@ -25,7 +25,17 @@
           {{ item.volunteer.lastAccess }}
         </template>
         <template v-slot:item.action="{ item }">
-          <v-btn @click="viewProfile(item.volunteer.id)">View Profile</v-btn>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on }">
+              <v-icon
+                class="mr-2 action-button"
+                v-on="on"
+                @click="viewProfile(item.volunteer.id)"
+                >mdi-eye</v-icon
+              >
+            </template>
+            <span>View Profile</span>
+          </v-tooltip>
         </template>
 
         <template v-slot:top>
