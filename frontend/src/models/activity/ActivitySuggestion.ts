@@ -1,0 +1,47 @@
+import { ISOtoString } from '@/services/ConvertDateService';
+import Institution from '@/models/institution/Institution';
+
+export default class ActivitySuggestion {
+  id: number | null = null;
+  name!: string;
+  region!: string;
+  participantsNumberLimit!: number;
+  numberOfEnrollments!: number;
+  institution!: Institution;
+  state!: string;
+  creationDate!: string;
+  description!: string;
+  startingDate!: string;
+  formattedStartingDate!: string;
+  endingDate!: string;
+  institutionId!: number;	
+  formattedEndingDate!: string;
+  applicationDeadline!: string;
+  formattedApplicationDeadline!: string;
+  suspensionJustification!: string;
+
+  constructor(jsonObj?: ActivitySuggestion) {
+    if (jsonObj) {
+      this.id = jsonObj.id;
+      this.name = jsonObj.name;
+      this.region = jsonObj.region;
+      this.participantsNumberLimit = jsonObj.participantsNumberLimit;
+      this.institutionId = jsonObj.institutionId;
+      this.state = jsonObj.state;
+      this.creationDate = ISOtoString(jsonObj.creationDate);
+      this.description = jsonObj.description;
+      this.startingDate = jsonObj.startingDate;
+      if (jsonObj.startingDate)
+        this.formattedStartingDate = ISOtoString(jsonObj.startingDate);
+      this.endingDate = jsonObj.endingDate;
+      if (jsonObj.endingDate)
+        this.formattedEndingDate = ISOtoString(jsonObj.endingDate);
+      this.applicationDeadline = jsonObj.applicationDeadline;
+      if (jsonObj.applicationDeadline)
+        this.formattedApplicationDeadline = ISOtoString(
+          jsonObj.applicationDeadline,
+        );
+      this.suspensionJustification = jsonObj.suspensionJustification;
+    }
+  }
+}

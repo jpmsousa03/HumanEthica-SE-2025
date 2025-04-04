@@ -23,10 +23,32 @@ public class ActivitySuggestionController {
         return this.activitySuggestionService.getActivitySuggestionsByInstitution(institutionId);
     }
 
+    @GetMapping("/volunteer/{volunteerId}")
+    @PreAuthorize("hasRole('ROLE_VOLUNTEER') and hasPermission(#volunteerId, 'VOLUNTEER.VOLUNTEER')")
+    public List<ActivitySuggestionDto> getActivitySuggestionsByVolunteer(@PathVariable Integer volunteerId) {
+        return this.activitySuggestionService.getActivitySuggestionsByVolunteer(volunteerId);
+    }
+
     @PostMapping("/institution/{institutionId}")
     @PreAuthorize("hasRole('ROLE_VOLUNTEER')")
     public ActivitySuggestionDto createActivitySuggestion(Principal principal, @PathVariable Integer institutionId, @Valid @RequestBody ActivitySuggestionDto activitySuggestionDto) {
         int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();
         return activitySuggestionService.createActivitySuggestion(userId, institutionId, activitySuggestionDto);
     }
+
+    @PutMapping("/{activitySuggestionId}/approve")
+    @PreAuthorize("hasRole('ROLE_MEMBER') and hasPermission(#activitySuggestionId, 'ACTIVITY_SUGGESTION.MEMBER')")
+    public ActivitySuggestionDto approveActivitySuggestion(Principal principal, @PathVariable Integer activitySuggestionId) {
+        int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();
+        return activitySuggestionService.approveActivitySuggestion(userId, activitySuggestionId);
+    }
+    
+    @PutMapping("/{activitySuggestionId}/reject")
+    @PreAuthorize("hasRole('ROLE_MEMBER') and hasPermission(#activitySuggestionId, 'ACTIVITY_SUGGESTION.MEMBER')")
+    public ActivitySuggestionDto rejectActivitySuggestion(Principal principal, @PathVariable Integer activitySuggestionId) {
+        int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();
+        return activitySuggestionService.rejectActivitySuggestion(userId, activitySuggestionId);
+    }
+
+
 }

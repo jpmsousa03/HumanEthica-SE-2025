@@ -13,6 +13,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.repository.Ins
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository;
 
+import java.lang.reflect.Member;
 import java.util.Comparator;
 import java.util.List;
 
@@ -52,4 +53,44 @@ public class ActivitySuggestionService {
 
         return new ActivitySuggestionDto(activitySuggestion);
     }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public List<ActivitySuggestionDto> getActivitySuggestionsByVolunteer(Integer volunteerId) {
+        if (volunteerId == null) throw new HEException(USER_NOT_FOUND);
+        userRepository.findById(volunteerId).orElseThrow(() -> new HEException(USER_NOT_FOUND));
+
+        return this.activitySuggestionRepository.getActivitySuggestionsByVolunteerId(volunteerId).stream()
+                .map(ActivitySuggestionDto::new)
+                .sorted(Comparator.comparing(ActivitySuggestionDto::getCreationDate).reversed())
+                .toList();
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ActivitySuggestionDto approveActivitySuggestion(Integer userId, Integer activitySuggestionId) {
+        if (userId == null) throw new HEException(USER_NOT_FOUND);
+        userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND));
+
+        if (activitySuggestionId == null) throw new HEException(ACTIVITY_SUGGESTION_NOT_FOUND);
+        ActivitySuggestion activitySuggestion = activitySuggestionRepository.findById(activitySuggestionId).orElseThrow(() -> new HEException(ACTIVITY_SUGGESTION_NOT_FOUND));
+
+        activitySuggestion.setState(ActivitySuggestion.State.valueOf("APPROVED"));
+        activitySuggestionRepository.save(activitySuggestion);
+
+        return new ActivitySuggestionDto(activitySuggestion);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ActivitySuggestionDto rejectActivitySuggestion(Integer userId, Integer activitySuggestionId) {
+        if (userId == null) throw new HEException(USER_NOT_FOUND);
+        userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND));
+
+        if (activitySuggestionId == null) throw new HEException(ACTIVITY_SUGGESTION_NOT_FOUND);
+        ActivitySuggestion activitySuggestion = activitySuggestionRepository.findById(activitySuggestionId).orElseThrow(() -> new HEException(ACTIVITY_SUGGESTION_NOT_FOUND));
+
+        activitySuggestion.setState(ActivitySuggestion.State.valueOf("REJECTED"));
+        activitySuggestionRepository.save(activitySuggestion);
+
+        return new ActivitySuggestionDto(activitySuggestion);
+    }
+
 }
